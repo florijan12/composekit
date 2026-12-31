@@ -196,6 +196,38 @@
   font-size: 0.8rem;
 }
 
+/* Tables in the notes (hostnames, sizing, port maps). */
+.prose-ck table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.855rem;
+  line-height: 1.5;
+}
+
+.prose-ck thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.prose-ck th,
+.prose-ck td {
+  padding: 0.5rem 0.8rem 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.prose-ck th:last-child,
+.prose-ck td:last-child {
+  padding-right: 0;
+}
+
+.prose-ck tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .prose-ck blockquote {
   border-left: 2px solid var(--color-brand-400);
   padding-left: 0.9rem;
