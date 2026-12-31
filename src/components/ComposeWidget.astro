@@ -383,6 +383,12 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
           continue;
         }
         if (skippingPorts) {
+          // UDP mappings (VPN, mDNS, QUIC) cannot go through an HTTP proxy, so
+          // they stay published even when the service is proxied.
+          if (/^ {6}- .*\/udp/.test(line)) {
+            kept.push(line);
+            continue;
+          }
           if (/^ {6}- /.test(line)) continue;
           if (line.trim() === '') continue;
           skippingPorts = false;

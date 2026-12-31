@@ -47,6 +47,14 @@ proxy:
   port: 5678
   host: n8n.example.com
   websocket: true
+runbook:
+  firstBoot: 'Open port 5678 and create the owner account — the first account registered becomes the instance owner. Then build a throwaway Webhook -> Respond node to prove the public URL works.'
+  backupPaths:
+    - './data'
+  databaseType: 'SQLite database plus the credential encryption key in ./data'
+  gotcha:
+    title: 'Lose N8N_ENCRYPTION_KEY and every stored credential dies'
+    body: 'The key in .env encrypts all saved API keys and OAuth tokens. Back it up outside the server; without it the workflows still exist but every credential is unreadable.'
 ---
 
 ### Before you start

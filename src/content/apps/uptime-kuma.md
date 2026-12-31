@@ -35,6 +35,14 @@ proxy:
   port: 3001
   host: status.example.com
   websocket: true
+runbook:
+  firstBoot: 'Open port 3001 and create the admin account immediately — the setup screen is open to anyone until the first user exists. Then add monitors and one notification channel.'
+  backupPaths:
+    - './data'
+  databaseType: 'Single SQLite database plus uploaded icons in ./data'
+  gotcha:
+    title: 'Monitor internal addresses, not public URLs'
+    body: 'Point checks at http://service:port over the Docker network. Monitoring the public hostname means a broken proxy takes down your alerting at the same moment it takes down the service.'
 ---
 
 ### Before you start

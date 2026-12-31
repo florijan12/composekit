@@ -85,6 +85,16 @@ proxy:
   port: 8000
   host: paperless.example.com
   websocket: false
+runbook:
+  firstBoot: 'Log in on port 8000 with PAPERLESS_ADMIN_USER (admin) and the generated ADMIN_PASSWORD from the .env tab, then change the password. Drop a PDF into ./consume to test the OCR pipeline.'
+  backupPaths:
+    - './data'
+    - './media'
+    - './pgdata'
+  databaseType: 'PostgreSQL in ./pgdata, originals and thumbnails in ./media'
+  gotcha:
+    title: 'PAPERLESS_URL must be the public URL before you import'
+    body: 'Links in emails, API responses and the scanner callbacks are built from PAPERLESS_URL. Importing documents with the wrong value bakes broken links into the archive; set it first, then import.'
 ---
 
 ### Before you start

@@ -33,6 +33,15 @@ proxy:
   port: 11434
   host: ollama.example.com
   websocket: true
+runbook:
+  firstBoot: 'The image ships with no models. Pull one before anything can answer: this is also the honest health check, because /api/tags lists what is actually stored.'
+  backupPaths:
+    - './ollama'
+  databaseType: 'Model blobs and manifests in ./ollama (3-20 GB per model)'
+  gotcha:
+    title: 'No authentication on port 11434'
+    body: 'Anyone who reaches 11434 can run inference, pull and delete models. Bind it to 127.0.0.1 or keep it on an internal network; never publish it on a public host.'
+    cmd: 'docker compose exec ollama ollama pull llama3.2:3b'
 ---
 
 ### Before you start

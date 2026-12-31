@@ -44,6 +44,14 @@ proxy:
   port: 9090
   host: links.example.com
   websocket: false
+runbook:
+  firstBoot: 'Log in on port 9090 with ADMIN_USER and the generated ADMIN_PASSWORD from the .env tab. Then open Settings -> Integrations and copy the REST token for the browser extension.'
+  backupPaths:
+    - './data'
+  databaseType: 'Single SQLite database in ./data'
+  gotcha:
+    title: 'The superuser is created once, on first boot only'
+    body: 'LD_SUPERUSER_NAME/PASSWORD are read when the database is empty. Changing them later has no effect — use the admin UI or manage.py createsuperuser instead.'
 ---
 
 ### Before you start

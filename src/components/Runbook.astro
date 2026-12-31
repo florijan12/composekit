@@ -1,0 +1,113 @@
+---
+interface Props {
+  runbook: {
+    firstBoot: string;
+    backupPaths: string[];
+    databaseType?: string;
+    update: string;
+    gotcha?: { title: string; body: string; cmd?: string };
+  };
+  title: string;
+}
+
+const { runbook, title } = Astro.props;
+---
+
+<section class="mt-5" aria-label={`${title} deployment runbook`}>
+  {
+    runbook.gotcha && (
+      <div class="mb-3 rounded-xl border border-warn/25 bg-warn/[0.07] px-4 py-3">
+        <div class="mb-1 flex flex-wrap items-center gap-2">
+          <span class="rounded border border-warn/30 bg-warn/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-warn">
+            before you boot
+          </span>
+          <strong class="text-[13px] font-semibold text-ink">{runbook.gotcha.title}</strong>
+        </div>
+        <p class="text-[12.5px] leading-relaxed text-body">{runbook.gotcha.body}</p>
+        {runbook.gotcha.cmd && (
+          <div class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-[#0b1017] px-2.5 py-1.5">
+            <code class="min-w-0 overflow-x-auto font-mono text-[11.5px] text-slate-200"
+              >{runbook.gotcha.cmd}</code
+            >
+            <button
+              type="button"
+              data-runbook-copy
+              class="shrink-0 rounded border border-slate-700 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-300 transition hover:border-slate-500 hover:text-white"
+              >Copy</button
+            >
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  <div class="grid gap-3 md:grid-cols-3">
+    <div class="flex flex-col gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-3">
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+        >01 · first boot</span
+      >
+      <p class="text-[12.5px] leading-relaxed text-body">{runbook.firstBoot}</p>
+    </div>
+
+    <div class="flex flex-col gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-3">
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+        >02 · back these up</span
+      >
+      <div class="flex flex-wrap gap-1">
+        {
+          runbook.backupPaths.map((path) => (
+            <code class="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink">
+              {path}
+            </code>
+          ))
+        }
+      </div>
+      {runbook.databaseType && <span class="text-[11px] text-muted">{runbook.databaseType}</span>}
+    </div>
+
+    <div class="flex flex-col gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-3">
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+        >03 · safe update</span
+      >
+      <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1017] px-2 py-1.5">
+        <code
+          class="min-w-0 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-slate-200"
+          >{runbook.update}</code
+        >
+        <button
+          type="button"
+          data-runbook-copy
+          class="shrink-0 rounded border border-slate-700 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-300 transition hover:border-slate-500 hover:text-white"
+          >Copy</button
+        >
+      </div>
+      <span class="text-[11px] text-muted">Pulls new tags, recreates changed containers.</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('[data-runbook-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const code = button.parentElement?.querySelector('code');
+      if (!code) return;
+      const text = code.textContent?.trim() ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      button.textContent = '✓';
+      setTimeout(() => {
+        button.textContent = 'Copy';
+      }, 1200);
+    });
+  });
+</script>

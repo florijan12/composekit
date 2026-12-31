@@ -115,6 +115,8 @@
   color: var(--color-body);
   font-size: 0.9375rem;
   line-height: 1.75;
+  /* Long env keys and image names must break instead of widening the column. */
+  overflow-wrap: break-word;
 }
 
 .prose-ck > * + * {
@@ -169,6 +171,7 @@
 
 .prose-ck code {
   font-family: var(--font-mono);
+  overflow-wrap: anywhere;
   font-size: 0.82em;
   padding: 0.15em 0.4em;
   border-radius: 0.3rem;

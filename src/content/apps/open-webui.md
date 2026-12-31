@@ -45,6 +45,14 @@ proxy:
   port: 8080
   host: ai.example.com
   websocket: true
+runbook:
+  firstBoot: 'Open port 3000 and register — the first account becomes admin. If the model list is empty, the backend is not reachable: check OLLAMA_BASE_URL and that Ollama answers on its port.'
+  backupPaths:
+    - './data'
+  databaseType: 'SQLite database, chats and vector embeddings in ./data'
+  gotcha:
+    title: 'The UI is only a front end'
+    body: 'Open WebUI needs a model backend. With no Ollama reachable at OLLAMA_BASE_URL the UI loads fine and answers nothing, which reads as a broken container.'
 ---
 
 ### Before you start

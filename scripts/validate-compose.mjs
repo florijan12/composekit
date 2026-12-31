@@ -82,6 +82,10 @@ function applyProxy(compose, kind, proxy) {
       continue;
     }
     if (skipping) {
+      if (/^ {6}- .*\/udp/.test(line)) {
+        kept.push(line);
+        continue;
+      }
       if (/^ {6}- /.test(line)) continue;
       if (line.trim() === '') continue;
       skipping = false;

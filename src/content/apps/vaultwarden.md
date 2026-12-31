@@ -44,6 +44,14 @@ proxy:
   port: 80
   host: vault.example.com
   websocket: false
+runbook:
+  firstBoot: 'Open your HTTPS domain and create the personal account first — the template ships SIGNUPS_ALLOWED "true" so registration works, then switch it to "false" in .env and restart. The admin panel is at /admin and uses ADMIN_TOKEN, not your login.'
+  backupPaths:
+    - './data'
+  databaseType: 'Single SQLite database, attachments and RSA keys in ./data'
+  gotcha:
+    title: 'Browsers refuse the web vault over plain HTTP'
+    body: 'The web vault does client-side crypto, which browsers only allow in a secure context. Accessing http://LAN-IP:8080 blocks registration and login until you put it behind a TLS proxy or use the mobile/desktop apps.'
 ---
 
 ### Before you start

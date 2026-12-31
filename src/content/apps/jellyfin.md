@@ -41,6 +41,15 @@ proxy:
   port: 8096
   host: media.example.com
   websocket: true
+runbook:
+  firstBoot: 'Open port 8096 and finish the setup wizard: language, admin user, then add a library pointing at /media. The first scan of a large library takes a while.'
+  backupPaths:
+    - './config'
+  databaseType: 'SQLite database, users and library metadata in ./config (./cache is regenerable)'
+  gotcha:
+    title: 'Libraries scan to zero items when permissions block the container'
+    body: 'Jellyfin runs as the container user. If /srv/media is not readable by that UID the scan completes with no items and no error. Check ownership first, then rescan.'
+    cmd: 'id -u && ls -ld /srv/media'
 ---
 
 ### Before you start

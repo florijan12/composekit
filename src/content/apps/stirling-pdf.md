@@ -44,6 +44,15 @@ proxy:
   port: 8080
   host: pdf.example.com
   websocket: false
+runbook:
+  firstBoot: 'Open port 8080 — every tool (merge, split, OCR, compress, sign) works immediately with no account. Upload a PDF and run Compress to confirm the container can write to ./logs.'
+  backupPaths:
+    - './configs'
+    - './tessdata'
+  databaseType: 'Stateless file processor; only custom configs and OCR language data are kept'
+  gotcha:
+    title: 'Login is disabled by default'
+    body: 'DOCKER_ENABLE_SECURITY is "false" in this template, so anyone who can reach the port can use every tool. Set it to "true" and add SECURITY_INITIALLOGIN_USERNAME/PASSWORD before exposing it.'
 ---
 
 ### Before you start

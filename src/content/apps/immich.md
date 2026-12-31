@@ -75,6 +75,16 @@ proxy:
   port: 2283
   host: photos.example.com
   websocket: true
+runbook:
+  firstBoot: 'Open port 2283 (or your proxy domain) and register the first account — the very first user becomes the server administrator. Then install the mobile app and point it at the same URL.'
+  backupPaths:
+    - './library'
+    - './db'
+  databaseType: 'PostgreSQL with VectorChord in ./db, original assets in ./library'
+  gotcha:
+    title: 'Redis/Valkey warns about memory overcommit'
+    body: 'Valkey logs ''Memory overcommit must be enabled'' and background jobs can fail silently. Enable it on the host before the first start.'
+    cmd: 'sudo sysctl -w vm.overcommit_memory=1'
 ---
 
 ### Before you start

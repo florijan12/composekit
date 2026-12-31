@@ -62,6 +62,23 @@ const apps = defineCollection({
     env: z.string().optional(),
 
     proxy: proxySchema,
+
+    /** Day-1 / day-2 operations notes shown under the compose card. */
+    runbook: z
+      .object({
+        firstBoot: z.string(),
+        backupPaths: z.array(z.string()).default([]),
+        databaseType: z.string().optional(),
+        update: z.string().default('docker compose pull && docker compose up -d'),
+        gotcha: z
+          .object({
+            title: z.string(),
+            body: z.string(),
+            cmd: z.string().optional(),
+          })
+          .optional(),
+      })
+      .optional(),
   }),
 });
 

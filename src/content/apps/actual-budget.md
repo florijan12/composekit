@@ -33,6 +33,14 @@ proxy:
   port: 5006
   host: budget.example.com
   websocket: true
+runbook:
+  firstBoot: 'Open port 5006 (or your HTTPS domain), create a local budget file and set a server password under Settings -> Server. Then point the desktop and mobile apps at the same URL.'
+  backupPaths:
+    - './data'
+  databaseType: 'SQLite budget files in ./data/server-files'
+  gotcha:
+    title: 'The server has no authentication of its own'
+    body: 'Actual lets the client handle the password; the server just serves budget files over HTTP. Never expose port 5006 directly — always terminate TLS and add proxy-level auth.'
 ---
 
 ### Before you start
