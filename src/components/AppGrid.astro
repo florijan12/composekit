@@ -79,7 +79,10 @@ const { apps, categories } = Astro.props;
   </div>
 
   <div class="mb-3 flex items-center justify-between text-[11.5px] text-faint">
-    <span data-count></span>
+    <span>
+      <span data-count></span>
+      <span class="text-faint/80">· tick a card to compare RAM and merge</span>
+    </span>
     <button type="button" data-reset class="hidden hover:text-body">Clear filters</button>
   </div>
 

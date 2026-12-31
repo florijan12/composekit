@@ -28,6 +28,7 @@ browser, copy, done.
 | **Live domain + timezone customizer** | Type your domain once: every `example.com` URL, proxy label and ACME email is rewritten, published ports are dropped when a proxy is selected, and the choice is remembered for the rest of the catalog (`localStorage`, key `ck-prefs-v1`). |
 | **Light + dark themes** | Semantic CSS tokens (`--color-canvas`, `--color-ink`, …) flipped by `data-theme`; the OS preference is the default and the toggle persists. The code panel stays dark in both, because the YAML colouring is tuned for it. |
 | **⌘K command palette** | Native `<dialog>` over a static `search.json` index — jumps to apps, stacks and filters without a search service. |
+| **Stack builder** | Tick cards to combine templates: live combined RAM against a chosen host size, then export a merged `docker-compose.yml` + `.env`. Env keys are namespaced per app, ports are dropped, and service-name collisions are refused rather than silently merged. |
 
 ## Stack
 

@@ -1,0 +1,391 @@
+---
+// Selection state lives in localStorage and is shared by every page (the bar is
+// mounted once in Base.astro). Merging happens entirely in the browser.
+import { url } from '../lib/paths';
+---
+
+<div
+  id="stack-cart"
+  hidden
+  class="fixed inset-x-0 bottom-0 z-50 px-3 pb-3"
+  aria-live="polite"
+>
+  <div class="mx-auto max-w-3xl">
+    <div
+      class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,6,23,0.55)] backdrop-blur"
+    >
+      <div class="flex items-baseline gap-1.5">
+        <span data-cart-count class="font-mono text-[13px] text-ink">0</span>
+        <span class="text-[11.5px] text-muted">selected</span>
+      </div>
+
+      <span class="h-7 w-px bg-line"></span>
+
+      <div class="min-w-[8.5rem]">
+        <div class="flex items-baseline gap-1.5">
+          <span data-cart-ram class="font-mono text-[12.5px] text-ink">0 MB</span>
+          <span class="text-[11px] text-faint">combined</span>
+        </div>
+        <div class="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-2">
+          <div data-cart-bar class="h-full w-0 rounded-full bg-brand-500 transition-[width] duration-300"></div>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-1.5 text-[11px] text-faint">
+        host
+        <select
+          data-cart-target
+          class="rounded-md border border-line bg-surface px-1.5 py-1 text-[11.5px] text-body focus:border-brand-400 focus:outline-none"
+          aria-label="Target host memory"
+        >
+          <option value="512">512 MB</option>
+          <option value="1024" selected>1 GB</option>
+          <option value="2048">2 GB</option>
+          <option value="4096">4 GB</option>
+          <option value="8192">8 GB</option>
+        </select>
+      </label>
+
+      <span data-cart-fit class="text-[11.5px] font-medium"></span>
+
+      <div class="ml-auto flex items-center gap-1.5">
+        <button
+          type="button"
+          data-cart-open
+          class="rounded-md bg-brand-500 px-2.5 py-1.5 text-[12px] font-semibold text-accent-fg transition hover:bg-brand-400"
+          >Build stack</button
+        >
+        <button
+          type="button"
+          data-cart-clear
+          class="grid h-7 w-7 place-items-center rounded-md border border-line text-muted transition hover:border-line-strong hover:text-ink"
+          aria-label="Clear selection"
+          >✕</button
+        >
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="cart-dialog" class="ck-dialog" data-cart-url={url('/cart.json')}>
+  <div class="border-b border-line px-4 py-3">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-[14px] font-semibold text-ink">Merged stack</h2>
+      <button
+        type="button"
+        data-cart-close
+        class="text-[11.5px] text-muted transition hover:text-ink"
+        >Close esc</button
+      >
+    </div>
+    <p data-cart-summary class="mt-1 text-[11.5px] text-muted"></p>
+    <p
+      data-cart-conflict
+      hidden
+      class="mt-2 rounded-md border border-warn/30 bg-warn/10 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-warn"
+    ></p>
+  </div>
+
+  <div class="flex items-center gap-1 border-b border-line px-3 py-2">
+    <button
+      type="button"
+      data-cart-tab="compose"
+      class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] text-white"
+      >docker-compose.yml</button
+    >
+    <button
+      type="button"
+      data-cart-tab="env"
+      class="rounded-md border border-line bg-surface-2 px-2.5 py-1.5 font-mono text-[11px] text-muted hover:text-ink"
+      >.env</button
+    >
+    <div class="ml-auto flex items-center gap-1.5">
+      <button
+        type="button"
+        data-cart-copy
+        class="rounded-md bg-brand-500 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-accent-fg transition hover:bg-brand-400"
+        >Copy</button
+      >
+      <button
+        type="button"
+        data-cart-download
+        class="rounded-md border border-line px-2.5 py-1.5 font-mono text-[11px] text-body transition hover:border-line-strong hover:text-ink"
+        >↓ Download</button
+      >
+    </div>
+  </div>
+
+  <pre
+    class="max-h-[52vh] overflow-auto bg-[#0b1017] p-4 text-[12px] leading-[1.6] text-slate-200"><code data-cart-code class="font-mono"></code></pre>
+</dialog>
+
+<script>
+  import { mergeStack } from '../lib/merge.js';
+
+  type Template = {
+    slug: string;
+    title: string;
+    ramMb: number;
+    ram: string;
+    compose: string;
+    env: string;
+    secrets: { key: string; kind: 'hex' | 'base64' | 'password'; bytes: number }[];
+    hosts: { service: string; port: number; host: string }[];
+  };
+
+  const CART_KEY = 'ck-cart-v1';
+  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_+';
+
+  const bar = document.getElementById('stack-cart');
+  const dialog = document.getElementById('cart-dialog') as HTMLDialogElement | null;
+
+  type CartState = { slugs: string[]; target: number };
+
+  function loadCart(): CartState {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+      return {
+        slugs: Array.isArray(raw.slugs) ? raw.slugs.filter((s: unknown) => typeof s === 'string') : [],
+        target: typeof raw.target === 'number' ? raw.target : 1024,
+      };
+    } catch {
+      return { slugs: [], target: 1024 };
+    }
+  }
+
+  const cart = loadCart();
+  let templates: Template[] | null = null;
+  let activeFile: 'compose' | 'env' = 'compose';
+  let merged = { compose: '', env: '', conflicts: [] as { service: string; owners: string[] }[] };
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch {
+      /* private mode */
+    }
+  }
+
+  async function loadTemplates(): Promise<Template[]> {
+    if (templates) return templates;
+    const url = dialog?.dataset.cartUrl;
+    if (!url) return [];
+    const response = await fetch(url);
+    templates = (await response.json()) as Template[];
+    return templates;
+  }
+
+  function randomValue(kind: string, bytes: number): string {
+    const data = new Uint8Array(bytes);
+    crypto.getRandomValues(data);
+    if (kind === 'hex') return Array.from(data, (b) => b.toString(16).padStart(2, '0')).join('');
+    if (kind === 'base64') {
+      return btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    return Array.from(data, (b) => ALPHABET[b % ALPHABET.length]).join('');
+  }
+
+  function syncCards() {
+    document.querySelectorAll<HTMLElement>('[data-cart-toggle]').forEach((toggle) => {
+      const on = cart.slugs.includes(toggle.dataset.cartToggle ?? '');
+      toggle.setAttribute('aria-checked', String(on));
+      toggle.classList.toggle('border-brand-400', on);
+      toggle.classList.toggle('bg-brand-500', on);
+      toggle.classList.toggle('text-accent-fg', on);
+      toggle.classList.toggle('border-line-strong', !on);
+      toggle.classList.toggle('bg-surface-2', !on);
+      toggle.classList.toggle('text-transparent', !on);
+      toggle.closest('[data-app-card]')?.classList.toggle('ring-1', on);
+      toggle.closest('[data-app-card]')?.classList.toggle('ring-brand-400/60', on);
+    });
+  }
+
+  function selectedTemplates(): Template[] {
+    if (!templates) return [];
+    return cart.slugs
+      .map((slug) => templates!.find((template) => template.slug === slug))
+      .filter((template): template is Template => Boolean(template));
+  }
+
+  function renderBar() {
+    if (!bar) return;
+    const count = cart.slugs.length;
+    bar.hidden = count === 0;
+    // Reserve room so the fixed bar never sits on top of the last row of cards.
+    document.body.classList.toggle('has-cart', count > 0);
+
+    const selected = selectedTemplates();
+    const totalMb = selected.reduce((sum, template) => sum + template.ramMb, 0);
+    const countEl = bar.querySelector<HTMLElement>('[data-cart-count]');
+    const ramEl = bar.querySelector<HTMLElement>('[data-cart-ram]');
+    const barEl = bar.querySelector<HTMLElement>('[data-cart-bar]');
+    const fitEl = bar.querySelector<HTMLElement>('[data-cart-fit]');
+    const targetEl = bar.querySelector<HTMLSelectElement>('[data-cart-target]');
+
+    if (countEl) countEl.textContent = String(count);
+    if (ramEl) {
+      ramEl.textContent = totalMb >= 1024 ? `${(totalMb / 1024).toFixed(1)} GB` : `${totalMb} MB`;
+    }
+    if (targetEl) targetEl.value = String(cart.target);
+
+    const ratio = cart.target ? Math.min(totalMb / cart.target, 1) : 0;
+    if (barEl) {
+      barEl.style.width = `${Math.round(ratio * 100)}%`;
+      barEl.style.background = totalMb > cart.target ? 'var(--color-warn)' : 'var(--color-brand-500)';
+    }
+    if (fitEl) {
+      const over = totalMb > cart.target;
+      fitEl.textContent = over
+        ? `over by ${Math.round(totalMb - cart.target)} MB`
+        : `fits ${Math.round(ratio * 100)}%`;
+      fitEl.className = `text-[11.5px] font-medium ${over ? 'text-warn' : 'text-ok'}`;
+    }
+  }
+
+  function buildStack() {
+    const selected = selectedTemplates();
+    const secretValues: Record<string, Record<string, string>> = {};
+    for (const template of selected) {
+      secretValues[template.slug] = {};
+      for (const secret of template.secrets) {
+        secretValues[template.slug][secret.key] = randomValue(secret.kind, secret.bytes);
+      }
+    }
+    return mergeStack(selected, secretValues);
+  }
+
+  function paintDialog() {
+    if (!dialog) return;
+    const codeEl = dialog.querySelector<HTMLElement>('[data-cart-code]');
+    const summary = dialog.querySelector<HTMLElement>('[data-cart-summary]');
+    const conflictEl = dialog.querySelector<HTMLElement>('[data-cart-conflict]');
+
+    if (codeEl) codeEl.textContent = activeFile === 'compose' ? merged.compose : merged.env;
+    if (summary) {
+      const selected = selectedTemplates();
+      const total = merged.compose ? selected.reduce((sum, t) => sum + t.ramMb, 0) : 0;
+      summary.textContent = `${selected.length} templates · ~${total} MB combined · ports removed, proxy by hostname`;
+    }
+    if (conflictEl) {
+      if (merged.conflicts.length === 0) {
+        conflictEl.hidden = true;
+        conflictEl.textContent = '';
+      } else {
+        conflictEl.hidden = false;
+        conflictEl.textContent = `Cannot merge: service name conflict — ${merged.conflicts
+          .map((conflict) => `${conflict.service} (${conflict.owners.join(' + ')})`)
+          .join('; ')}. These apps keep separate databases/redis instances under the same name, so deploy them on separate stacks.`;
+      }
+    }
+    dialog.querySelectorAll<HTMLElement>('[data-cart-tab]').forEach((tab) => {
+      const active = tab.dataset.cartTab === activeFile;
+      tab.className = active
+        ? 'rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] text-white'
+        : 'rounded-md border border-line bg-surface-2 px-2.5 py-1.5 font-mono text-[11px] text-muted hover:text-ink';
+    });
+  }
+
+  async function openDialog() {
+    await loadTemplates();
+    merged = buildStack();
+    paintDialog();
+    dialog?.showModal();
+  }
+
+  function download(name: string, text: string) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(href);
+  }
+
+  async function copyActive() {
+    const text = activeFile === 'compose' ? merged.compose : merged.env;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+  }
+
+  /* Capture phase: the toggle lives inside the card's <a>, so navigation has to
+     be cancelled before the link sees the click. */
+  document.addEventListener(
+    'click',
+    (event) => {
+      const toggle = (event.target as HTMLElement | null)?.closest('[data-cart-toggle]');
+      if (!toggle) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const slug = (toggle as HTMLElement).dataset.cartToggle ?? '';
+      cart.slugs = cart.slugs.includes(slug)
+        ? cart.slugs.filter((item) => item !== slug)
+        : [...cart.slugs, slug];
+      saveCart();
+      syncCards();
+      loadTemplates().then(renderBar, renderBar);
+    },
+    true,
+  );
+
+  bar?.querySelector('[data-cart-clear]')?.addEventListener('click', () => {
+    cart.slugs = [];
+    saveCart();
+    syncCards();
+    renderBar();
+  });
+
+  bar?.querySelector<HTMLSelectElement>('[data-cart-target]')?.addEventListener('change', (event) => {
+    cart.target = Number((event.target as HTMLSelectElement).value) || 1024;
+    saveCart();
+    renderBar();
+  });
+
+  bar?.querySelector('[data-cart-open]')?.addEventListener('click', openDialog);
+  dialog?.querySelector('[data-cart-close]')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.querySelectorAll<HTMLElement>('[data-cart-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeFile = tab.dataset.cartTab === 'env' ? 'env' : 'compose';
+      paintDialog();
+    });
+  });
+
+  dialog?.querySelector('[data-cart-copy]')?.addEventListener('click', async () => {
+    await copyActive();
+    const button = dialog.querySelector<HTMLElement>('[data-cart-copy]');
+    if (!button) return;
+    const original = button.textContent;
+    button.textContent = '✓ Copied';
+    setTimeout(() => {
+      button.textContent = original;
+    }, 1500);
+  });
+
+  dialog?.querySelector('[data-cart-download]')?.addEventListener('click', () => {
+    download('docker-compose.yml', merged.compose);
+    download('stack.env', merged.env);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dialog?.open) dialog.close();
+  });
+
+  syncCards();
+  loadTemplates().then(renderBar, renderBar);
+</script>

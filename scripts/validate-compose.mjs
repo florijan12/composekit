@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { mergeStack } from '../src/lib/merge.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const appsDir = join(root, 'src', 'content', 'apps');
@@ -117,6 +118,8 @@ function composeConfig(compose, cwd) {
 
 let failures = 0;
 let checked = 0;
+/** Apps parsed along the way, reused for the stack-builder checks. */
+const catalog = [];
 
 /** [label, directory] — stacks get the exact same checks as single apps. */
 const sources = [
@@ -205,8 +208,76 @@ for (const { label, dir: sourceDir, file } of entries) {
       }
     }
 
+    catalog.push({
+      slug,
+      title: data.title ?? slug,
+      ramMb: data.ramMb ?? 0,
+      compose: String(data.compose),
+      env: String(data.env ?? ''),
+      secrets: data.secrets ?? [],
+      hosts: data.proxy ? [{ service: data.proxy.service, port: data.proxy.port, host: data.proxy.host }] : [],
+    });
+
     checked++;
     console.log(`✓ ${name}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Stack builder: a merged combination must still parse, and known
+ * service-name collisions must be reported rather than silently merged.
+ * ------------------------------------------------------------------ */
+const combos = [
+  { label: 'stack:vaultwarden+linkding+uptime-kuma', slugs: ['vaultwarden', 'linkding', 'uptime-kuma'], expectConflict: false },
+  { label: 'stack:paperless-ngx+stirling-pdf', slugs: ['paperless-ngx', 'stirling-pdf'], expectConflict: false },
+  { label: 'stack:immich+paperless-ngx', slugs: ['immich', 'paperless-ngx'], expectConflict: true },
+];
+
+for (const combo of combos) {
+  const picked = combo.slugs.map((slug) => catalog.find((app) => app.slug === slug)).filter(Boolean);
+  if (picked.length !== combo.slugs.length) {
+    console.error(`✗ ${combo.label}: missing template(s) ${combo.slugs.filter((s) => !picked.some((p) => p.slug === s)).join(', ')}`);
+    failures++;
+    continue;
+  }
+
+  const secretValues = {};
+  for (const app of picked) {
+    secretValues[app.slug] = {};
+    for (const secret of app.secrets) secretValues[app.slug][secret.key] = 'DummySecretValue0123456789ab';
+  }
+
+  const result = mergeStack(picked, secretValues);
+  const hasConflict = result.conflicts.length > 0;
+
+  if (combo.expectConflict) {
+    if (!hasConflict) {
+      console.error(`✗ ${combo.label}: expected a service-name conflict, got a clean merge`);
+      failures++;
+    } else {
+      console.log(`✓ ${combo.label} (blocked: ${result.conflicts.map((c) => c.service).join(', ')})`);
+    }
+    continue;
+  }
+
+  if (hasConflict) {
+    console.error(`✗ ${combo.label}: unexpected conflict on ${result.conflicts.map((c) => c.service).join(', ')}`);
+    failures++;
+    continue;
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), 'ck-stack-'));
+  try {
+    writeFileSync(join(dir, 'docker-compose.yml'), result.compose, 'utf8');
+    writeFileSync(join(dir, '.env'), result.env, 'utf8');
+    execFileSync('docker', ['compose', 'config', '-q'], { cwd: dir, stdio: 'pipe' });
+    console.log(`✓ ${combo.label}`);
+  } catch (error) {
+    const detail = error.stderr?.toString().trim() || error.message;
+    console.error(`✗ ${combo.label}: merged compose rejected\n${detail}`);
+    failures++;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
