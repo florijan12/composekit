@@ -105,6 +105,19 @@ const stacks = defineCollection({
     compose: z.string(),
     env: z.string().optional(),
     proxy: proxySchema,
+
+    /** Optional day-1/day-2 notes — a stack can need multi-service setup. */
+    runbook: z
+      .object({
+        firstBoot: z.string(),
+        backupPaths: z.array(z.string()).default([]),
+        databaseType: z.string().optional(),
+        update: z.string().default('docker compose pull && docker compose up -d'),
+        gotcha: z
+          .object({ title: z.string(), body: z.string(), cmd: z.string().optional() })
+          .optional(),
+      })
+      .optional(),
   }),
 });
 

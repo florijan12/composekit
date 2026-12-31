@@ -126,9 +126,9 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     </label>
 
     <p class="w-full text-[11px] leading-relaxed text-faint sm:w-auto sm:flex-1">
-      Subdomains are kept: <code class="font-mono text-muted">vault.example.com</code> →
-      <code class="font-mono text-muted" data-host-preview>vault.example.com</code>. Saved for the
-      rest of the catalog.
+      Subdomains are kept: <code class="font-mono text-muted">{proxy.host}</code> →
+      <code class="font-mono text-muted" data-host-preview>{proxy.host}</code>. Saved for the rest of
+      the catalog.
       <button
         type="button"
         data-reset-prefs

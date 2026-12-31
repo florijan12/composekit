@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ComposeWidget from '../../components/ComposeWidget.astro';
+import Runbook from '../../components/Runbook.astro';
 import { url } from '../../lib/paths';
 
 export async function getStaticPaths() {
@@ -23,6 +24,10 @@ const members = d.apps
 const related = stacks.filter((entry) => entry.id !== stack.id).sort((a, b) => a.data.ramMb - b.data.ramMb);
 
 const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+// A stack can run infrastructure containers that are not catalogued apps
+// (the shared Postgres in "Cancel $150/mo of SaaS"), so count the compose file.
+const serviceCount = (d.compose.match(/^ {2}[A-Za-z0-9._-]+:\s*$/gm) ?? []).length;
 ---
 
 <Base
@@ -59,7 +64,7 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
           RAM <span class="font-mono text-brand-300">{d.ram}</span>
         </span>
         <span class="rounded border border-line bg-surface-2 px-2 py-1 text-body">
-          Containers <span class="font-mono text-ink">{members.length}</span>
+          Containers <span class="font-mono text-ink">{serviceCount}</span>
         </span>
         <span class="rounded border border-line bg-surface-2 px-2 py-1 text-body">
           Arch <span class="font-mono text-ink">{d.arch.join(' · ')}</span>
@@ -92,9 +97,11 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
         env={d.env}
         secrets={d.secrets}
         proxy={d.proxy}
-        caption={`${members.length} services`}
+        caption={`${serviceCount} services`}
       />
     </div>
+
+    {d.runbook && <Runbook runbook={d.runbook} title={d.title} />}
 
     <div class="mt-12 grid gap-8 lg:grid-cols-[1fr_16rem]">
       <article class="prose-ck min-w-0">
