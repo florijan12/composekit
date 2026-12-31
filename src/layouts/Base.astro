@@ -17,15 +17,28 @@ const {
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const ogImage = absoluteUrl('/og.png', Astro.site);
-
 const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Resolve the theme before first paint so there is no flash. -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('ck-theme');
+          const systemLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+          document.documentElement.dataset.theme =
+            saved === 'light' || saved === 'dark' ? saved : systemLight ? 'light' : 'dark';
+        } catch {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
     <link rel="canonical" href={canonical} />
@@ -50,51 +63,79 @@ const year = new Date().getFullYear();
     <meta name="theme-color" content="#070a0f" />
   </head>
 
-  <body class="min-h-screen font-sans text-slate-300 antialiased">
+  <body class="min-h-screen bg-canvas font-sans text-body antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-fg"
     >
       Skip to content
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-white/5 bg-ink-950/80 backdrop-blur-md">
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+    <header class="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
         <a href={url('/')} class="flex items-center gap-2.5" aria-label="ComposeKit home">
           <span
             class="grid h-7 w-7 place-items-center rounded-md border border-brand-500/30 bg-brand-500/10 font-mono text-[13px] font-bold text-brand-300"
             >CK</span
           >
-          <span class="text-[15px] font-semibold tracking-tight text-slate-100">ComposeKit</span>
+          <span class="text-[15px] font-semibold tracking-tight text-ink">ComposeKit</span>
         </a>
 
-        <nav class="flex items-center gap-1 text-[13px] text-slate-400">
+        <nav class="flex items-center gap-0.5 text-[13px] text-muted">
           <a
             href={url('/apps/')}
-            class="rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100"
-            >Apps</a
+            class="rounded-md px-2.5 py-1.5 transition hover:bg-surface-2 hover:text-ink">Apps</a
           >
           <a
             href={url('/stacks/')}
-            class="rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100"
+            class="rounded-md px-2.5 py-1.5 transition hover:bg-surface-2 hover:text-ink"
             >Stacks</a
           >
           <a
             href={url('/ram/')}
-            class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100 sm:block"
+            class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-surface-2 hover:text-ink lg:block"
             >Low RAM</a
           >
           <a
             href={url('/hardware/')}
-            class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100 md:block"
+            class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-surface-2 hover:text-ink lg:block"
             >Hardware</a
           >
+
+          <button
+            type="button"
+            data-palette-open
+            class="ml-1 flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1.5 font-mono text-[11px] text-muted transition hover:border-line-strong hover:text-ink"
+            aria-label="Search (Command or Control + K)"
+          >
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <span class="hidden sm:inline">Search</span>
+            <kbd class="hidden rounded border border-line px-1 text-[10px] text-faint sm:inline">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            data-theme-toggle
+            class="ml-0.5 grid h-8 w-8 place-items-center rounded-md border border-line bg-surface text-muted transition hover:border-line-strong hover:text-ink"
+            aria-label="Toggle colour theme"
+          >
+            <svg class="h-4 w-4 light:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v1.5M12 19.5V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.5M19.5 12H21M4.9 19.1L6 18M18 6l1.1-1.1"></path>
+              <circle cx="12" cy="12" r="4"></circle>
+            </svg>
+            <svg class="hidden h-4 w-4 light:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"></path>
+            </svg>
+          </button>
+
           <a
             href="https://github.com/florijan12/composekit/issues/new"
             target="_blank"
             rel="noopener"
             class="ml-1 rounded-md border border-brand-500/30 bg-brand-500/10 px-2.5 py-1.5 font-medium text-brand-300 transition hover:bg-brand-500/20"
-            >Submit app</a
+            ><span class="hidden sm:inline">Submit</span> app</a
           >
         </nav>
       </div>
@@ -104,32 +145,190 @@ const year = new Date().getFullYear();
       <slot />
     </main>
 
-    <footer class="mt-24 border-t border-white/5">
+    <footer class="mt-24 border-t border-line">
       <div
-        class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"
+        class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-xs text-faint sm:flex-row sm:items-center sm:justify-between"
       >
         <div class="flex items-center gap-2.5">
           <span
-            class="grid h-6 w-6 place-items-center rounded border border-white/10 bg-white/5 font-mono text-[11px] font-bold text-slate-300"
+            class="grid h-6 w-6 place-items-center rounded border border-line bg-surface-2 font-mono text-[11px] font-bold text-muted"
             >CK</span
           >
           <span>ComposeKit — Docker Compose templates that actually boot.</span>
         </div>
         <nav class="flex flex-wrap items-center gap-4">
-          <a href={url('/apps/')} class="hover:text-slate-300">All apps</a>
-          <a href={url('/stacks/')} class="hover:text-slate-300">Stacks</a>
-          <a href={url('/ram/')} class="hover:text-slate-300">Low RAM</a>
-          <a href={url('/hardware/')} class="hover:text-slate-300">Hardware</a>
-          <a href={url('/sitemap-index.xml')} class="hover:text-slate-300">Sitemap</a>
+          <a href={url('/apps/')} class="hover:text-body">All apps</a>
+          <a href={url('/stacks/')} class="hover:text-body">Stacks</a>
+          <a href={url('/ram/')} class="hover:text-body">Low RAM</a>
+          <a href={url('/hardware/')} class="hover:text-body">Hardware</a>
+          <a href={url('/sitemap-index.xml')} class="hover:text-body">Sitemap</a>
           <a
             href="https://github.com/florijan12/composekit"
             target="_blank"
             rel="noopener"
-            class="hover:text-slate-300">GitHub</a
+            class="hover:text-body">GitHub</a
           >
-          <span class="text-slate-600">© {year}</span>
+          <span class="text-faint/70">© {year}</span>
         </nav>
       </div>
     </footer>
+
+    <dialog id="ck-palette" class="ck-dialog" data-search-url={url('/search.json')}>
+      <div class="border-b border-line">
+        <input
+          type="search"
+          data-palette-input
+          placeholder="Jump to an app, stack or filter…"
+          autocomplete="off"
+          class="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink placeholder:text-faint focus:outline-none"
+        />
+      </div>
+      <ul data-palette-list role="listbox" aria-label="Results" class="max-h-[60vh] overflow-y-auto p-1.5"></ul>
+      <div
+        class="flex items-center justify-between border-t border-line px-3.5 py-2 font-mono text-[10.5px] text-faint"
+      >
+        <span>↑↓ navigate · ↵ open · esc close</span>
+        <span data-palette-count></span>
+      </div>
+    </dialog>
   </body>
 </html>
+
+<script>
+  /* ---------------------------------------------------------------- *
+   * Theme toggle (persisted, falls back to the OS preference)
+   * ---------------------------------------------------------------- */
+  const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  function applyTheme(theme: 'light' | 'dark') {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('ck-theme', theme);
+    } catch {
+      /* private mode */
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f7f9' : '#070a0f');
+  }
+
+  themeToggle?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  });
+
+  /* ---------------------------------------------------------------- *
+   * ⌘K command palette
+   * ---------------------------------------------------------------- */
+  type Entry = { title: string; subtitle: string; href: string; kind: string; keywords: string };
+
+  const dialog = document.getElementById('ck-palette') as HTMLDialogElement | null;
+  const input = dialog?.querySelector<HTMLInputElement>('[data-palette-input]');
+  const list = dialog?.querySelector<HTMLElement>('[data-palette-list]');
+  const countEl = dialog?.querySelector<HTMLElement>('[data-palette-count]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-palette-open]');
+
+  let entries: Entry[] | null = null;
+  let results: Entry[] = [];
+  let cursor = 0;
+
+  async function loadEntries(): Promise<Entry[]> {
+    if (entries) return entries;
+    const url = dialog?.dataset.searchUrl;
+    if (!url) return [];
+    const response = await fetch(url);
+    entries = await response.json();
+    return entries ?? [];
+  }
+
+  function renderResults() {
+    if (!list) return;
+    list.innerHTML = '';
+    countEl && (countEl.textContent = results.length ? `${results.length} results` : '');
+
+    if (results.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'px-3 py-6 text-center text-[13px] text-faint';
+      li.textContent = 'No matches.';
+      list.appendChild(li);
+      return;
+    }
+
+    results.forEach((entry, index) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = entry.href;
+      a.setAttribute('role', 'option');
+      a.setAttribute('aria-selected', String(index === cursor));
+      a.className =
+        'ck-dialog-item flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px]';
+      a.innerHTML = `
+        <span class="min-w-0">
+          <span class="block truncate font-medium text-ink">${entry.title}</span>
+          <span class="block truncate text-[11.5px] text-faint">${entry.subtitle}</span>
+        </span>
+        <span class="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-faint">${entry.kind}</span>
+      `;
+      a.addEventListener('mousemove', () => {
+        if (cursor === index) return;
+        cursor = index;
+        renderResults();
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function filter(query: string) {
+    const all = await loadEntries();
+    const q = query.trim().toLowerCase();
+    results = !q
+      ? all.filter((entry) => entry.kind !== 'filter').slice(0, 8)
+      : all
+          .filter((entry) => entry.keywords.includes(q) || entry.title.toLowerCase().includes(q))
+          .slice(0, 12);
+    cursor = 0;
+    renderResults();
+  }
+
+  function openPalette() {
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    input?.focus();
+    input?.select();
+    filter(input?.value ?? '');
+  }
+
+  openBtn?.addEventListener('click', openPalette);
+
+  document.addEventListener('keydown', (event) => {
+    const isPaletteKey = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+    if (isPaletteKey) {
+      event.preventDefault();
+      if (dialog?.open) dialog.close();
+      else openPalette();
+    }
+  });
+
+  input?.addEventListener('input', () => filter(input.value));
+
+  input?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (results.length === 0) return;
+      cursor = (cursor + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+      renderResults();
+    }
+    if (event.key === 'Enter') {
+      const target = results[cursor];
+      if (target) {
+        event.preventDefault();
+        window.location.href = target.href;
+      }
+    }
+  });
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

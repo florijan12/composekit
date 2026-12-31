@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ComposeWidget from '../../components/ComposeWidget.astro';
-import { url, absoluteUrl } from '../../lib/paths';
+import { url } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const stacks = await getCollection('stacks');
@@ -31,18 +31,18 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
   keywords={[...d.apps.map((app) => `${app} docker compose`), 'docker compose stack', d.useCase.toLowerCase()]}
 >
   <div class="mx-auto max-w-4xl px-4 pb-16 pt-8">
-    <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-500">
-      <a href={url('/')} class="hover:text-slate-300">Home</a>
-      <span class="text-slate-700">/</span>
-      <a href={url('/stacks/')} class="hover:text-slate-300">Stacks</a>
-      <span class="text-slate-700">/</span>
-      <span class="text-slate-300">{d.title}</span>
+    <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
+      <a href={url('/')} class="hover:text-body">Home</a>
+      <span class="text-faint">/</span>
+      <a href={url('/stacks/')} class="hover:text-body">Stacks</a>
+      <span class="text-faint">/</span>
+      <span class="text-body">{d.title}</span>
     </nav>
 
-    <header class="border-b border-white/8 pb-7">
+    <header class="border-b border-line pb-7">
       <div class="flex flex-wrap items-center gap-3">
-        <h1 class="text-3xl font-semibold tracking-tight text-white">{d.title}</h1>
-        <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-400"
+        <h1 class="text-3xl font-semibold tracking-tight text-ink">{d.title}</h1>
+        <span class="rounded-full border border-ok/30 bg-ok/10 px-2.5 py-0.5 font-mono text-[11px] text-ok"
           >✓ Verified {monthYear}</span
         >
         {d.useCase !== d.title && (
@@ -52,21 +52,21 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
         )}
       </div>
 
-      <p class="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-slate-400">{d.tagline}</p>
+      <p class="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-body">{d.tagline}</p>
 
       <div class="mt-4 flex flex-wrap gap-1.5 text-[11.5px]">
-        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+        <span class="rounded border border-line bg-surface-2 px-2 py-1 text-body">
           RAM <span class="font-mono text-brand-300">{d.ram}</span>
         </span>
-        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
-          Containers <span class="font-mono text-slate-100">{members.length}</span>
+        <span class="rounded border border-line bg-surface-2 px-2 py-1 text-body">
+          Containers <span class="font-mono text-ink">{members.length}</span>
         </span>
-        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
-          Arch <span class="font-mono text-slate-100">{d.arch.join(' · ')}</span>
+        <span class="rounded border border-line bg-surface-2 px-2 py-1 text-body">
+          Arch <span class="font-mono text-ink">{d.arch.join(' · ')}</span>
         </span>
         {d.disk && (
-          <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
-            Disk <span class="font-mono text-slate-100">{d.disk}</span>
+          <span class="rounded border border-line bg-surface-2 px-2 py-1 text-body">
+            Disk <span class="font-mono text-ink">{d.disk}</span>
           </span>
         )}
       </div>
@@ -76,7 +76,7 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
           members.map((app) => (
             <a
               href={url(`/apps/${app.id}/`)}
-              class="rounded-md border border-slate-800 bg-ink-900 px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-brand-500/40 hover:text-white"
+              class="rounded-md border border-line bg-surface px-2 py-1 font-mono text-[11px] text-body transition hover:border-brand-400/50 hover:text-ink"
             >
               {app.data.title}
             </a>
@@ -102,30 +102,30 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
       </article>
 
       <aside class="space-y-4">
-        <div class="rounded-xl border border-white/8 bg-ink-900/60 p-4">
-          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-slate-500">Bundle</h2>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-muted">Bundle</h2>
           <ul class="space-y-1.5 text-[12px]">
             {
               members.map((app) => (
                 <li class="flex items-center justify-between gap-2">
-                  <a href={url(`/apps/${app.id}/`)} class="text-slate-300 hover:text-white">
+                  <a href={url(`/apps/${app.id}/`)} class="text-body hover:text-ink">
                     {app.data.title}
                   </a>
-                  <span class="font-mono text-[10.5px] text-slate-500">{app.data.ram}</span>
+                  <span class="font-mono text-[10.5px] text-faint">{app.data.ram}</span>
                 </li>
               ))
             }
           </ul>
         </div>
 
-        <div class="rounded-xl border border-white/8 bg-ink-900/60 p-4">
-          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-slate-500">Secrets generated</h2>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-muted">Secrets generated</h2>
           {d.secrets.length > 0 ? (
-            <ul class="space-y-1 font-mono text-[11px] text-slate-400">
+            <ul class="space-y-1 font-mono text-[11px] text-muted">
               {d.secrets.map((secret) => <li class="truncate">• {secret.key}</li>)}
             </ul>
           ) : (
-            <p class="text-[12px] text-slate-500">No secrets required for this bundle.</p>
+            <p class="text-[12px] text-muted">No secrets required for this bundle.</p>
           )}
         </div>
 
@@ -133,29 +133,29 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'sho
           href="https://github.com/florijan12/composekit/issues/new"
           target="_blank"
           rel="noopener"
-          class="block rounded-xl border border-white/8 bg-white/[0.02] p-4 text-[12px] text-slate-400 transition hover:border-brand-500/30 hover:text-slate-200"
+          class="block rounded-xl border border-line bg-surface p-4 text-[12px] text-muted transition hover:border-brand-400/50 hover:text-body"
         >
           Something broken in this stack?<br />
-          <span class="text-brand-300">Open an issue →</span>
+          <span class="text-brand-400">Open an issue →</span>
         </a>
       </aside>
     </div>
 
     {
       related.length > 0 && (
-        <section class="mt-14 border-t border-white/8 pt-8">
-          <h2 class="text-sm font-semibold tracking-tight text-white">Other stacks</h2>
+        <section class="mt-14 border-t border-line pt-8">
+          <h2 class="text-sm font-semibold tracking-tight text-ink">Other stacks</h2>
           <div class="mt-4 grid gap-3 sm:grid-cols-2">
             {related.map((entry) => (
               <a
                 href={url(`/stacks/${entry.id}/`)}
-                class="rounded-lg border border-white/8 bg-ink-900/60 p-3.5 transition hover:border-brand-500/40"
+                class="rounded-lg border border-line bg-surface p-3.5 transition hover:border-brand-400/60"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[13px] font-medium text-slate-100">{entry.data.title}</span>
+                  <span class="text-[13px] font-medium text-ink">{entry.data.title}</span>
                   <span class="font-mono text-[10px] text-brand-300">{entry.data.ram}</span>
                 </div>
-                <p class="mt-1 line-clamp-2 text-[11.5px] text-slate-500">{entry.data.tagline}</p>
+                <p class="mt-1 line-clamp-2 text-[11.5px] text-muted">{entry.data.tagline}</p>
               </a>
             ))}
           </div>

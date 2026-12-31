@@ -1,30 +1,75 @@
 @import 'tailwindcss';
 
+/* `light:` / `dark:` variants driven by the data-theme attribute. */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono:
     'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, monospace;
 
+  /* Dark palette (default). Light overrides live under [data-theme='light']. */
+  --color-canvas: #070a0f;
+  --color-surface: #0b1017;
+  --color-surface-2: #0e141d;
+  --color-elevated: #1b2635;
+  --color-line: #1c2634;
+  --color-line-strong: #2b3848;
+  --color-ink: #f1f5f9;
+  --color-body: #cbd5e1;
+  --color-muted: #94a3b8;
+  --color-faint: #64748b;
+
   --color-brand-300: #7dd3fc;
   --color-brand-400: #38bdf8;
   --color-brand-500: #0ea5e9;
   --color-brand-600: #0284c7;
+  --color-accent-fg: #05202c;
 
-  --color-ink-950: #070a0f;
-  --color-ink-900: #0b1017;
-  --color-ink-850: #0e141d;
-  --color-ink-800: #121a24;
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+}
+
+/* Light theme: only the tokens change, every utility follows. */
+[data-theme='light'] {
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f7;
+  --color-elevated: #e7ebf1;
+  --color-line: #dde3ea;
+  --color-line-strong: #c3cddb;
+  --color-ink: #0b1220;
+  --color-body: #3a4656;
+  --color-muted: #55637a;
+  --color-faint: #6f7d90;
+
+  --color-brand-300: #0369a1;
+  --color-brand-400: #0284c7;
+  --color-brand-500: #0284c7;
+  --color-brand-600: #075985;
+  --color-accent-fg: #ffffff;
+
+  --color-ok: #047857;
+  --color-warn: #b45309;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
   }
 
   body {
-    background-color: var(--color-ink-950);
+    background-color: var(--color-canvas);
+    color: var(--color-body);
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  /* A soft glow reads as texture on black and as dirt on white — dark only. */
+  :root:not([data-theme='light']) body {
     background-image:
       radial-gradient(60rem 40rem at 15% -10%, rgba(14, 165, 233, 0.12), transparent 60%),
       radial-gradient(50rem 35rem at 100% 0%, rgba(56, 189, 248, 0.07), transparent 55%);
@@ -37,7 +82,7 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #24303d transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -46,23 +91,28 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #24303d;
+    background: var(--color-line-strong);
     border-radius: 9999px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 2px;
   }
 }
 
-/* Thin hairline grid used behind the hero. */
+/* Hairline grid behind the hero. */
 .grid-lines {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--color-line-strong) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line-strong) 70%, transparent) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(70% 60% at 50% 0%, #000 30%, transparent 100%);
 }
 
-/* Rendered app notes (Markdown body). */
+/* Rendered notes (Markdown body). */
 .prose-ck {
-  color: #cbd5e1;
+  color: var(--color-body);
   font-size: 0.9375rem;
   line-height: 1.75;
 }
@@ -75,7 +125,7 @@
   margin-top: 2em;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--color-ink);
   letter-spacing: -0.01em;
 }
 
@@ -83,7 +133,7 @@
   margin-top: 1.6em;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--color-ink);
 }
 
 .prose-ck ul,
@@ -103,16 +153,16 @@
 }
 
 .prose-ck li::marker {
-  color: #38bdf8;
+  color: var(--color-brand-400);
 }
 
 .prose-ck strong {
-  color: #f1f5f9;
+  color: var(--color-ink);
   font-weight: 600;
 }
 
 .prose-ck a {
-  color: #7dd3fc;
+  color: var(--color-brand-400);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -122,14 +172,14 @@
   font-size: 0.82em;
   padding: 0.15em 0.4em;
   border-radius: 0.3rem;
-  background: #16202b;
-  border: 1px solid #223140;
-  color: #bae6fd;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
+  color: var(--color-brand-300);
 }
 
 .prose-ck pre {
   background: #0b1017;
-  border: 1px solid #1e293b;
+  border: 1px solid #223140;
   border-radius: 0.75rem;
   padding: 1rem;
   overflow-x: auto;
@@ -144,16 +194,35 @@
 }
 
 .prose-ck blockquote {
-  border-left: 2px solid #38bdf8;
+  border-left: 2px solid var(--color-brand-400);
   padding-left: 0.9rem;
-  color: #94a3b8;
+  color: var(--color-muted);
 }
 
 .prose-ck hr {
-  border-color: #1e293b;
+  border-color: var(--color-line);
 }
 
-/* YAML syntax colours injected by the compose widget. */
+/* ---------------------------------------------------------------- *
+ * Compose widget
+ * ---------------------------------------------------------------- */
+
+/* The code surface stays dark in both themes (Stripe/Tailwind docs style):
+   YAML colouring is tuned for it, and it reads as "terminal", not "page". */
+.code-panel {
+  background: #0b1017;
+  border-color: #1b2532;
+}
+
+.code-panel-head {
+  background: #0e141d;
+  border-color: #1b2532;
+}
+
+.code-panel pre {
+  color: #e2e8f0;
+}
+
 .ck-k {
   color: #7dd3fc;
 }
@@ -186,7 +255,56 @@
   color: #d1fae5;
 }
 
-/* Fade-in for the client-rendered snippets. */
+/* Sliding indicator behind the active segment. */
+.seg {
+  position: relative;
+  display: inline-flex;
+}
+
+.seg-glider {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: calc(100% - 6px);
+  border-radius: 0.375rem;
+  background: var(--color-elevated);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  border-radius: 0.375rem;
+  transition: color 0.15s ease;
+}
+
+/* Command palette (⌘K) */
+.ck-dialog {
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-body);
+  box-shadow: 0 24px 70px -20px rgb(2 6 23 / 0.55);
+  width: min(92vw, 34rem);
+  margin: 12vh auto auto;
+  overflow: hidden;
+}
+
+.ck-dialog::backdrop {
+  background: rgb(7 10 15 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.ck-dialog-item[aria-selected='true'] {
+  background: color-mix(in srgb, var(--color-brand-500) 14%, transparent);
+}
+
+/* Fade-in for client-rendered snippets. */
 @keyframes ck-fade {
   from {
     opacity: 0;
@@ -200,4 +318,14 @@
 
 .ck-fade {
   animation: ck-fade 0.18s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-glider,
+  .ck-secret,
+  .ck-fade,
+  body {
+    transition: none;
+    animation: none;
+  }
 }

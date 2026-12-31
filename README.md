@@ -25,6 +25,9 @@ browser, copy, done.
 | **`docker compose config` in CI** | Every template *and every stack* is parsed by Docker itself on push, on PR, and weekly, so broken YAML never reaches the site. |
 | **Programmatic hardware pages** | `/ram/under-256mb/`, `/hardware/raspberry-pi/` … generated from `ramMb` + `arch` in frontmatter, so long-tail searches land on a page instead of a query string. |
 | **Realistic RAM figures** | `docker stats` after the stack settles, not a copy-pasted marketing number. |
+| **Live domain + timezone customizer** | Type your domain once: every `example.com` URL, proxy label and ACME email is rewritten, published ports are dropped when a proxy is selected, and the choice is remembered for the rest of the catalog (`localStorage`, key `ck-prefs-v1`). |
+| **Light + dark themes** | Semantic CSS tokens (`--color-canvas`, `--color-ink`, …) flipped by `data-theme`; the OS preference is the default and the toggle persists. The code panel stays dark in both, because the YAML colouring is tuned for it. |
+| **⌘K command palette** | Native `<dialog>` over a static `search.json` index — jumps to apps, stacks and filters without a search service. |
 
 ## Stack
 
@@ -43,8 +46,10 @@ npm run validate # docker compose config on every template
 ```
 
 `npm run validate` needs a Docker CLI on `PATH` (it only parses — nothing is
-pulled or started). It checks apps and stacks, CLI and Portainer variants. Pass a
-slug to check one: `npm run validate -- immich`.
+pulled or started). Every app and stack is checked in **four** shapes: CLI
+(`.env` + relative mounts), Portainer (inlined env + `/opt/stacks` mounts), and
+the Traefik / Caddy / NPM proxy variants with the port stripped and the external
+network added. Pass a slug to check one: `npm run validate -- immich`.
 
 ## Adding a stack
 
@@ -116,6 +121,10 @@ Rules that keep the two output modes working:
 3. Every `${VAR}` used in `compose:` must have a matching line in `env:`.
    `npm run validate` fails loudly if it does not.
 4. Run the stack once before you set `verified:` to today's date.
+5. Keep the example domain as `example.com` and the timezone as a `TZ=` line in
+   `env:` — the widget rewrites both live, and the proxy transform keys off the
+   `proxy.service` block. Give the primary service a `ports:` mapping; that is
+   what gets replaced with a network attachment when a proxy is chosen.
 
 ## Deploying
 
@@ -145,8 +154,9 @@ src/
   lib/
     paths.ts               # base-aware url() helper
     segments.ts            # /ram and /hardware landing-page definitions
+  pages/search.json.ts     # static index for the ⌘K palette
   components/
-    ComposeWidget.astro    # CLI/Portainer toggle, secrets, proxy tabs, copy
+    ComposeWidget.astro    # mode/proxy toggle, customizer, secrets, copy/download
     AppGrid.astro          # search + category/RAM/arch filters
     AppCard.astro
     SegmentPage.astro      # shared layout for /ram/<x> and /hardware/<x>

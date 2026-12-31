@@ -48,6 +48,68 @@ function parseEnv(env) {
   return map;
 }
 
+const NETWORK = { traefik: 'proxy', caddy: 'caddy', npm: 'npm_default' };
+
+/**
+ * Mirror of the widget's proxy transform: drop the published port from the
+ * primary service, attach it to the proxy network and (for Traefik) inject the
+ * router labels. Any regression here produces YAML a user cannot paste.
+ */
+function applyProxy(compose, kind, proxy) {
+  if (!proxy) return compose;
+  const lines = compose.split('\n');
+  const start = lines.indexOf(`  ${proxy.service}:`);
+  if (start === -1) return compose;
+
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^ {2}[A-Za-z0-9._-]+:\s*$/.test(lines[i]) || /^[A-Za-z]/.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+
+  const block = lines.slice(start + 1, end);
+  const kept = [];
+  let skipping = false;
+  let removed = false;
+
+  for (const line of block) {
+    if (/^ {4}ports:\s*$/.test(line)) {
+      skipping = true;
+      removed = true;
+      continue;
+    }
+    if (skipping) {
+      if (/^ {6}- /.test(line)) continue;
+      if (line.trim() === '') continue;
+      skipping = false;
+    }
+    kept.push(line);
+  }
+
+  const net = NETWORK[kind];
+  const extra = [];
+  if (removed) extra.push('    # ports removed - reached over the proxy network');
+  extra.push('    networks:', `      - ${net}`);
+
+  if (kind === 'traefik') {
+    const svc = proxy.service;
+    extra.push(
+      '    labels:',
+      '      - "traefik.enable=true"',
+      `      - "traefik.http.routers.${svc}.rule=Host(\`${proxy.host}\`)"`,
+      `      - "traefik.http.services.${svc}.loadbalancer.server.port=${proxy.port}"`,
+    );
+  }
+
+  lines.splice(start + 1, block.length, ...kept, ...extra);
+  if (!/^networks:/m.test(compose)) {
+    lines.push('', 'networks:', `  ${net}:`, '    external: true');
+  }
+  return lines.join('\n');
+}
+
 function composeConfig(compose, cwd) {
   writeFileSync(join(cwd, 'docker-compose.yml'), compose, 'utf8');
   execFileSync('docker', ['compose', 'config', '-q'], { cwd, stdio: 'pipe' });
@@ -130,6 +192,17 @@ for (const { label, dir: sourceDir, file } of entries) {
       console.error(`✗ ${name}: Portainer variant rejected\n${detail}`);
       failures++;
       continue;
+    }
+
+    for (const kind of ['traefik', 'caddy', 'npm']) {
+      try {
+        composeConfig(applyProxy(String(data.compose), kind, data.proxy), dir);
+      } catch (error) {
+        const detail = error.stderr?.toString().trim() || error.message;
+        console.error(`✗ ${name}: ${kind} proxy variant rejected\n${detail}`);
+        failures++;
+        break;
+      }
     }
 
     checked++;

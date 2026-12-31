@@ -14,7 +14,7 @@ const { apps, categories } = Astro.props;
   <div class="mb-6 space-y-3">
     <div class="relative">
       <svg
-        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -26,10 +26,10 @@ const { apps, categories } = Astro.props;
         data-search-input
         autocomplete="off"
         placeholder="Search apps, replaced SaaS, or image name…"
-        class="w-full rounded-lg border border-slate-800 bg-ink-900 py-2.5 pl-10 pr-24 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-500/60 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+        class="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-24 text-sm text-ink placeholder:text-faint focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
       />
       <kbd
-        class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 sm:block"
+        class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-faint sm:block"
         >/</kbd
       >
     </div>
@@ -47,7 +47,7 @@ const { apps, categories } = Astro.props;
             <button
               type="button"
               data-cat={category}
-              class="rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-[11.5px] text-slate-400 transition hover:border-white/15 hover:text-slate-200"
+              class="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-muted transition hover:border-line-strong hover:text-ink"
             >
               {category}
             </button>
@@ -58,7 +58,7 @@ const { apps, categories } = Astro.props;
       <div class="ml-auto flex items-center gap-2">
         <select
           data-max-ram
-          class="rounded-md border border-slate-800 bg-ink-900 px-2 py-1.5 text-[11.5px] text-slate-300 focus:border-brand-500/60 focus:outline-none"
+          class="rounded-md border border-line bg-surface px-2 py-1.5 text-[11.5px] text-body focus:border-brand-400 focus:outline-none"
           aria-label="Maximum RAM"
         >
           <option value="0">Any RAM</option>
@@ -69,7 +69,7 @@ const { apps, categories } = Astro.props;
         </select>
 
         <label
-          class="flex cursor-pointer select-none items-center gap-1.5 rounded-md border border-slate-800 bg-ink-900 px-2 py-1.5 text-[11.5px] text-slate-300"
+          class="flex cursor-pointer select-none items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1.5 text-[11.5px] text-body"
         >
           <input type="checkbox" data-arm-only class="h-3 w-3 accent-brand-500" />
           ARM64
@@ -78,16 +78,19 @@ const { apps, categories } = Astro.props;
     </div>
   </div>
 
-  <div class="mb-3 flex items-center justify-between text-[11.5px] text-slate-500">
+  <div class="mb-3 flex items-center justify-between text-[11.5px] text-faint">
     <span data-count></span>
-    <button type="button" data-reset class="hidden hover:text-slate-300">Clear filters</button>
+    <button type="button" data-reset class="hidden hover:text-body">Clear filters</button>
   </div>
 
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {apps.map((app) => <AppCard app={app} />)}
   </div>
 
-  <p data-empty class="hidden rounded-xl border border-dashed border-white/10 py-12 text-center text-sm text-slate-500">
+  <p
+    data-empty
+    class="hidden rounded-xl border border-dashed border-line-strong py-12 text-center text-sm text-muted"
+  >
     No templates match those filters yet.
   </p>
 </div>
@@ -106,6 +109,11 @@ const { apps, categories } = Astro.props;
     const emptyEl = grid.querySelector<HTMLElement>('[data-empty]')!;
     const resetBtn = grid.querySelector<HTMLButtonElement>('[data-reset]')!;
 
+    const ACTIVE_PILL =
+      'rounded-full border border-brand-500/30 bg-brand-500/10 px-2.5 py-1 text-[11.5px] font-medium text-brand-300 transition';
+    const IDLE_PILL =
+      'rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-muted transition hover:border-line-strong hover:text-ink';
+
     const state: State = { q: '', cat: '', max: 0, arm: false };
 
     const params = new URLSearchParams(window.location.search);
@@ -120,10 +128,7 @@ const { apps, categories } = Astro.props;
 
     function paintPills() {
       for (const pill of catPills) {
-        const active = pill.dataset.cat === state.cat;
-        pill.className = active
-          ? 'rounded-full border border-brand-500/30 bg-brand-500/10 px-2.5 py-1 text-[11.5px] font-medium text-brand-300 transition'
-          : 'rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-[11.5px] text-slate-400 transition hover:border-white/15 hover:text-slate-200';
+        pill.className = pill.dataset.cat === state.cat ? ACTIVE_PILL : IDLE_PILL;
       }
     }
 

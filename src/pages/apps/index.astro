@@ -17,14 +17,14 @@ const sorted = [...apps].sort((a, b) => {
   description={`Browse all ${apps.length} validated self-hosted Docker Compose templates: ${categories.join(', ')}.`}
 >
   <section class="mx-auto max-w-6xl px-4 pb-8 pt-12">
-    <nav class="mb-4 text-[11.5px] text-slate-500">
-      <a href={url('/')} class="hover:text-slate-300">Home</a>
-      <span class="mx-1.5 text-slate-700">/</span>
-      <span class="text-slate-300">Apps</span>
+    <nav class="mb-4 text-[11.5px] text-muted">
+      <a href={url('/')} class="hover:text-body">Home</a>
+      <span class="mx-1.5 text-faint">/</span>
+      <span class="text-body">Apps</span>
     </nav>
 
-    <h1 class="text-3xl font-semibold tracking-tight text-white">All templates</h1>
-    <p class="mt-2 max-w-2xl text-[14px] text-slate-400">
+    <h1 class="text-3xl font-semibold tracking-tight text-ink">All templates</h1>
+    <p class="mt-2 max-w-2xl text-[14px] text-body">
       {apps.length} self-hosted apps with a tested Compose file, real RAM footprint, and copy-ready
       reverse-proxy config.
     </p>

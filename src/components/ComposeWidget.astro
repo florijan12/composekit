@@ -32,30 +32,26 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
 
 <section id="deploy" class="scroll-mt-20">
   <div
-    class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/8 bg-ink-900/50 px-3 py-2.5"
+    class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-3 py-2.5"
   >
     <div class="flex items-center gap-2">
       <span
-        class="select-none font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+        class="select-none font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
         >Mode</span
       >
-      <div
-        class="inline-flex rounded-lg border border-slate-800 bg-ink-950 p-1 text-xs"
-        role="group"
-        aria-label="Deployment mode"
-      >
+      <div class="seg rounded-lg border border-line bg-surface-2 p-1" role="group" aria-label="Deployment mode">
+        <span class="seg-glider"></span>
         <button
           type="button"
           data-mode="cli"
           aria-pressed="true"
-          class="rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition"
-          >CLI</button
+          class="seg-btn px-3 py-1.5 text-xs font-medium text-ink">CLI</button
         >
         <button
           type="button"
           data-mode="portainer"
           aria-pressed="false"
-          class="rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white"
+          class="seg-btn px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
           >Portainer / Dockge</button
         >
       </div>
@@ -63,49 +59,22 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
 
     <div class="flex items-center gap-2">
       <span
-        class="select-none font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+        class="select-none font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
         >Proxy</span
       >
-      <div
-        class="inline-flex rounded-lg border border-slate-800 bg-ink-950 p-1 text-xs"
-        role="group"
-        aria-label="Reverse proxy"
-      >
-        <button
-          type="button"
-          data-proxy="none"
-          aria-pressed="true"
-          class="rounded-md bg-slate-800 px-2.5 py-1.5 font-medium text-white transition"
-          >None</button
-        >
-        <button
-          type="button"
-          data-proxy="traefik"
-          aria-pressed="false"
-          class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white"
-          >Traefik</button
-        >
-        <button
-          type="button"
-          data-proxy="caddy"
-          aria-pressed="false"
-          class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white"
-          >Caddy</button
-        >
-        <button
-          type="button"
-          data-proxy="npm"
-          aria-pressed="false"
-          class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white"
-          >NPM</button
-        >
+      <div class="seg rounded-lg border border-line bg-surface-2 p-1" role="group" aria-label="Reverse proxy">
+        <span class="seg-glider"></span>
+        <button type="button" data-proxy="none" aria-pressed="true" class="seg-btn px-2.5 py-1.5 text-xs font-medium text-ink">None</button>
+        <button type="button" data-proxy="traefik" aria-pressed="false" class="seg-btn px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink">Traefik</button>
+        <button type="button" data-proxy="caddy" aria-pressed="false" class="seg-btn px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink">Caddy</button>
+        <button type="button" data-proxy="npm" aria-pressed="false" class="seg-btn px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink">NPM</button>
       </div>
     </div>
 
     <button
       type="button"
       data-action="secrets"
-      class="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20 sm:ml-auto sm:w-auto"
+      class="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-warn/30 bg-warn/10 px-2.5 py-1.5 text-xs font-medium text-warn transition hover:bg-warn/20 sm:ml-auto sm:w-auto"
       title="New random values, generated in this browser with crypto.getRandomValues()"
     >
       <span aria-hidden="true">🔑</span>
@@ -113,12 +82,64 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     </button>
   </div>
 
+  <!-- Live customizer: values typed here flow into every file below. -->
   <div
-    class="overflow-hidden rounded-xl border border-slate-800 bg-ink-900 shadow-[0_20px_60px_-30px_rgba(2,132,199,0.45)]"
+    class="mb-3 flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-line bg-surface-2/50 px-3 py-2.5"
   >
-    <div
-      class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-ink-850/70 px-3 py-2"
-    >
+    <label class="flex w-full flex-col gap-1.5 sm:w-[13.5rem]">
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+        >Timezone</span
+      >
+      <span class="flex items-stretch overflow-hidden rounded-md border border-line bg-surface focus-within:border-brand-400">
+        <input
+          data-tz-input
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full bg-transparent px-2.5 py-1.5 font-mono text-[12px] text-ink placeholder:text-faint focus:outline-none"
+          placeholder="Etc/UTC"
+          aria-label="Timezone"
+        />
+        <button
+          type="button"
+          data-tz-auto
+          class="shrink-0 border-l border-line px-2 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted transition hover:text-brand-300"
+          title="Detect my timezone"
+          >Auto</button
+        >
+      </span>
+    </label>
+
+    <label class="flex min-w-[12rem] flex-1 flex-col gap-1.5">
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+        >Your domain</span
+      >
+      <span class="flex items-stretch overflow-hidden rounded-md border border-line bg-surface focus-within:border-brand-400">
+        <input
+          data-domain-input
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full bg-transparent px-2.5 py-1.5 font-mono text-[12px] text-ink placeholder:text-faint focus:outline-none"
+          placeholder="example.com"
+          aria-label="Your domain"
+        />
+      </span>
+    </label>
+
+    <p class="w-full text-[11px] leading-relaxed text-faint sm:w-auto sm:flex-1">
+      Subdomains are kept: <code class="font-mono text-muted">vault.example.com</code> →
+      <code class="font-mono text-muted" data-host-preview>vault.example.com</code>. Saved for the
+      rest of the catalog.
+      <button
+        type="button"
+        data-reset-prefs
+        class="ml-1 hidden text-brand-400 underline decoration-dotted hover:text-brand-300"
+        >Reset</button
+      >
+    </p>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border code-panel shadow-[0_20px_60px_-30px_rgba(2,132,199,0.45)]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b code-panel-head px-3 py-2">
       <div class="flex min-w-0 gap-1 overflow-x-auto" data-tabs role="tablist" aria-label="Files"></div>
       <div class="flex shrink-0 items-center gap-2">
         <span class="hidden font-mono text-[11px] text-slate-500 md:inline" data-meta></span>
@@ -132,7 +153,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
         <button
           type="button"
           data-copy
-          class="rounded-md bg-brand-500 px-3 py-1.5 font-mono text-[11px] font-semibold text-ink-950 transition hover:bg-brand-400"
+          class="rounded-md bg-sky-500 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-950 transition hover:bg-sky-400"
           >Copy</button
         >
       </div>
@@ -143,14 +164,14 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
   </div>
 
   <div
-    class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] leading-relaxed text-slate-500"
+    class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] leading-relaxed text-faint"
   >
     <span>
-      <span class="text-slate-400">Secrets are generated in this browser</span> with
-      <code class="rounded bg-white/5 px-1 py-0.5 font-mono text-[10.5px] text-slate-300"
+      <span class="text-muted">Secrets are generated in this browser</span> with
+      <code class="rounded bg-surface-2 px-1 py-0.5 font-mono text-[10.5px] text-body"
         >crypto.getRandomValues()</code
       >
-      — nothing is sent to a server.
+      — nothing is sent to a server, and nothing is stored.
     </span>
   </div>
 
@@ -160,7 +181,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
 <script type="application/json" data-ck-config is:inline set:html={configJson}></script>
 
 <script>
-  type Secret = { key: string; kind: 'hex' | 'base64' | 'password'; bytes: number; label?: string };
+  type Secret = { key: string; kind: 'hex' | 'base64' | 'password'; bytes: number };
   type Proxy = { service: string; port: number; host: string; websocket: boolean };
   type Config = {
     slug: string;
@@ -172,10 +193,65 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     filename?: string;
   };
 
+  const PREFS_KEY = 'ck-prefs-v1';
+
+  type Prefs = { mode?: Mode; proxy?: ProxyKind; tz?: string; baseDomain?: string };
+  type Mode = 'cli' | 'portainer';
+  type ProxyKind = 'none' | 'traefik' | 'caddy' | 'npm';
+
+  function loadPrefs(): Prefs {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') as Prefs;
+    } catch {
+      return {};
+    }
+  }
+
+  function savePrefs(patch: Prefs) {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ ...loadPrefs(), ...patch }));
+    } catch {
+      /* private mode / quota */
+    }
+  }
+
+  /** `vault.myhomelab.org` → `myhomelab.org`, and keep multi-part TLDs intact. */
+  const TWO_PART_TLDS = new Set([
+    'co.uk',
+    'org.uk',
+    'ac.uk',
+    'com.au',
+    'net.au',
+    'org.au',
+    'co.nz',
+    'co.jp',
+    'co.za',
+    'com.br',
+    'com.tr',
+    'si',
+  ]);
+
+  function baseDomain(value: string): string {
+    const cleaned = value
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/.*$/, '')
+      .trim()
+      .toLowerCase();
+    const parts = cleaned.split('.').filter(Boolean);
+    if (parts.length < 2) return '';
+    const lastTwo = parts.slice(-2).join('.');
+    if (parts.length >= 3 && (TWO_PART_TLDS.has(lastTwo) || lastTwo.split('.')[1]?.length === 2)) {
+      const lastThree = parts.slice(-3).join('.');
+      if (TWO_PART_TLDS.has(lastThree)) return lastThree;
+    }
+    return lastTwo;
+  }
+
   const root = document.getElementById('deploy');
   const rawConfig = document.querySelector('[data-ck-config]');
   if (root && rawConfig) {
     const cfg: Config = JSON.parse(rawConfig.textContent || '{}');
+    const saved = loadPrefs();
 
     const tabsEl = root.querySelector<HTMLElement>('[data-tabs]')!;
     const codeEl = root.querySelector<HTMLElement>('[data-code]')!;
@@ -185,25 +261,28 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     const regenBtn = root.querySelector<HTMLButtonElement>('[data-action="secrets"]')!;
     const regenLabel = root.querySelector<HTMLElement>('[data-regen-label]')!;
     const liveEl = root.querySelector<HTMLElement>('[data-live]')!;
+    const tzInput = root.querySelector<HTMLInputElement>('[data-tz-input]')!;
+    const domainInput = root.querySelector<HTMLInputElement>('[data-domain-input]')!;
+    const hostPreview = root.querySelector<HTMLElement>('[data-host-preview]')!;
+    const resetPrefs = root.querySelector<HTMLButtonElement>('[data-reset-prefs]')!;
 
-    type Mode = 'cli' | 'portainer';
-    type ProxyKind = 'none' | 'traefik' | 'caddy' | 'npm';
+    /** Template default TZ, e.g. `TZ=Etc/UTC` in the .env. */
+    const templateTz = /^TZ=(.+)$/m.exec(cfg.env)?.[1]?.trim() || 'Etc/UTC';
+    const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
-    let mode: Mode = 'cli';
-    let proxy: ProxyKind = 'none';
+    let mode: Mode = saved.mode === 'portainer' ? 'portainer' : 'cli';
+    let proxy: ProxyKind =
+      saved.proxy === 'traefik' || saved.proxy === 'caddy' || saved.proxy === 'npm' ? saved.proxy : 'none';
+    let tz = saved.tz || templateTz;
+    let base = saved.baseDomain || '';
     let activeTab = 'compose';
     let values: Record<string, string> = {};
 
     const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_+';
 
-    function randomBytes(n: number): Uint8Array {
-      const bytes = new Uint8Array(n);
-      crypto.getRandomValues(bytes);
-      return bytes;
-    }
-
     function secretValue(secret: Secret): string {
-      const bytes = randomBytes(secret.bytes);
+      const bytes = new Uint8Array(secret.bytes);
+      crypto.getRandomValues(bytes);
       if (secret.kind === 'hex') {
         return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
       }
@@ -221,14 +300,24 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       for (const secret of cfg.secrets) values[secret.key] = secretValue(secret);
     }
 
-    /** `.env` file with `{{KEY}}` placeholders resolved to real values. */
-    function envFile(): string {
-      return cfg.env
-        .replace(/\{\{([A-Z0-9_]+)\}\}/g, (_m, key: string) => values[key] ?? '')
-        .trim();
+    /** Swap the template's example domain for the visitor's, keeping subdomains. */
+    function applyDomain(text: string): string {
+      return base ? text.replaceAll('example.com', base) : text;
     }
 
-    /** KEY=VALUE pairs pulled out of the rendered `.env`. */
+    function host(): string {
+      return applyDomain(cfg.proxy.host);
+    }
+
+    /** `.env` with `{{KEY}}` resolved and TZ/domain applied. */
+    function envFile(): string {
+      return applyDomain(
+        cfg.env
+          .replace(/\{\{([A-Z0-9_]+)\}\}/g, (_m, key: string) => values[key] ?? '')
+          .replace(/^TZ=.*$/m, `TZ=${tz}`),
+      ).trim();
+    }
+
     function envMap(): Record<string, string> {
       const map: Record<string, string> = {};
       for (const line of envFile().split('\n')) {
@@ -242,11 +331,6 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       return text.replace(/\$\{([A-Z0-9_]+)\}/g, (whole, key: string) => map[key] ?? whole);
     }
 
-    /**
-     * Portainer / Dockge paste compose files are parsed without a project
-     * directory, so relative bind mounts resolve against `/data` (Portainer) or
-     * the stacks folder (Dockge). Absolute paths are the portable answer.
-     */
     function absoluteVolumes(text: string, slug: string): string {
       return text
         .split('\n')
@@ -256,61 +340,144 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
         .join('\n');
     }
 
-    function composeFile(): string {
-      const base = cfg.compose.trim();
-      if (mode === 'cli') return base;
-      return absoluteVolumes(inlineVars(base, envMap()), cfg.slug);
+    const NETWORK: Record<Exclude<ProxyKind, 'none'>, string> = {
+      traefik: 'proxy',
+      caddy: 'caddy',
+      npm: 'npm_default',
+    };
+
+    /**
+     * Behind a proxy the container should not publish a port at all: the proxy
+     * reaches it over the shared network. Rewrite the primary service, then add
+     * the external network once.
+     */
+    function applyProxy(text: string): string {
+      if (proxy === 'none') return text;
+
+      const lines = text.split('\n');
+      const serviceLine = `  ${cfg.proxy.service}:`;
+      const start = lines.indexOf(serviceLine);
+      if (start === -1) return text;
+
+      let end = lines.length;
+      for (let i = start + 1; i < lines.length; i += 1) {
+        if (/^ {2}[A-Za-z0-9._-]+:\s*$/.test(lines[i])) {
+          end = i;
+          break;
+        }
+        if (/^[A-Za-z]/.test(lines[i])) {
+          end = i;
+          break;
+        }
+      }
+
+      const block = lines.slice(start + 1, end);
+      const kept: string[] = [];
+      let removedPorts = false;
+      let skippingPorts = false;
+
+      for (const line of block) {
+        if (/^ {4}ports:\s*$/.test(line)) {
+          skippingPorts = true;
+          removedPorts = true;
+          continue;
+        }
+        if (skippingPorts) {
+          if (/^ {6}- /.test(line)) continue;
+          if (line.trim() === '') continue;
+          skippingPorts = false;
+        }
+        kept.push(line);
+      }
+
+      const net = NETWORK[proxy];
+      const extra: string[] = [];
+      if (removedPorts) {
+        extra.push(`    # ports removed — reachable through the "${net}" network only`);
+      }
+      extra.push('    networks:', `      - ${net}`);
+
+      if (proxy === 'traefik') {
+        const svc = cfg.proxy.service;
+        extra.push(
+          '    labels:',
+          '      - "traefik.enable=true"',
+          `      - "traefik.http.routers.${svc}.rule=Host(\`${host()}\`)"`,
+          `      - "traefik.http.routers.${svc}.entrypoints=websecure"`,
+          `      - "traefik.http.routers.${svc}.tls.certresolver=letsencrypt"`,
+          `      - "traefik.http.services.${svc}.loadbalancer.server.port=${cfg.proxy.port}"`,
+        );
+      }
+
+      const rewritten = [...kept, ...extra];
+      lines.splice(start + 1, block.length, ...rewritten);
+
+      if (!/^networks:/m.test(text)) {
+        lines.push('', 'networks:', `  ${net}:`, '    external: true');
+      }
+
+      return lines.join('\n');
     }
 
-    function traefikSnippet(): string {
-      const { service, port, host, websocket } = cfg.proxy;
-      const lines = [
-        `    labels:`,
-        `      - traefik.enable=true`,
-        `      - traefik.http.routers.${service}.rule=Host(\`${host}\`)`,
-        `      - traefik.http.routers.${service}.entrypoints=websecure`,
-        `      - traefik.http.routers.${service}.tls.certresolver=letsencrypt`,
-        `      - traefik.http.services.${service}.loadbalancer.server.port=${port}`,
-        websocket ? `      # WebSockets are proxied automatically by Traefik.` : '',
-      ];
-      return [
-        `# Paste these lines under the "${service}:" service in your compose file,`,
-        `# at the same indentation as "image:", then start the stack.`,
-        `# The container must share a network with Traefik (usually "proxy").`,
-        ``,
-        ...lines.filter(Boolean),
-      ].join('\n');
+    function composeFile(): string {
+      let text = applyDomain(cfg.compose.trim());
+      if (mode === 'portainer') {
+        text = inlineVars(text, envMap());
+      } else {
+        text = text.replace(/^(\s*TZ:\s*)".*"$/m, `$1"\${TZ}"`);
+      }
+      text = applyProxy(text);
+      if (mode === 'portainer') text = absoluteVolumes(text, cfg.slug);
+      return text;
     }
 
     function caddySnippet(): string {
-      const { service, port, host } = cfg.proxy;
+      const { service, port } = cfg.proxy;
       return [
         `# Caddyfile — Caddy handles TLS automatically via Let's Encrypt.`,
-        `# Caddy and "${service}" must share a Docker network.`,
+        `# "${service}" publishes no ports when a proxy is selected; Caddy reaches it`,
+        `# over the shared "caddy" network.`,
         ``,
-        `${host} {`,
+        `${host()} {`,
         `\treverse_proxy ${service}:${port}`,
         `}`,
       ].join('\n');
     }
 
     function npmSnippet(): string {
-      const { service, port, host } = cfg.proxy;
+      const { service, port } = cfg.proxy;
       return [
         `# Nginx Proxy Manager — GUI setup`,
         ``,
         `1. Hosts → Proxy Hosts → Add Proxy Host`,
-        `   Domain Names:     ${host}`,
+        `   Domain Names:     ${host()}`,
         `   Scheme:           http`,
-        `   Forward Hostname: ${service}      (or the host's LAN IP + its published port)`,
+        `   Forward Hostname: ${service}`,
         `   Forward Port:     ${port}`,
         `   Block Common Exploits: on`,
         ``,
         `2. SSL tab → Request a new SSL certificate (Let's Encrypt)`,
         `   → tick "Force SSL" and "HTTP/2 Support" → Save`,
         ``,
-        `3. NPM must share a Docker network with "${service}".`,
-        `   Without that, use the host's LAN IP and port ${port} instead.`,
+        `3. They share the "npm_default" network, so the container name resolves.`,
+        `   Ports are no longer published on the host.`,
+      ].join('\n');
+    }
+
+    function traefikSnippet(): string {
+      const { service, port } = cfg.proxy;
+      return [
+        `# The labels are already in the compose file above — this is what they assume.`,
+        ``,
+        `docker network create proxy    # once, then attach Traefik to it`,
+        ``,
+        `Traefik static config needs:`,
+        `  entryPoints.websecure.address=:443`,
+        `  certificatesResolvers.letsencrypt.acme.email=you@${base || 'example.com'}`,
+        `  certificatesResolvers.letsencrypt.acme.storage=/letsencrypt/acme.json`,
+        `  certificatesResolvers.letsencrypt.acme.httpChallenge.entryPoint=web`,
+        ``,
+        `The router ${service} forwards to ${service}:${port} over the proxy network.`,
       ].join('\n');
     }
 
@@ -319,11 +486,8 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       label: string;
       text: string;
       meta: string;
-      /** Shown as a suffix inside the tab, e.g. "(inlined)". */
       badge?: string;
-      /** Kept visible but not selectable — the file no longer exists in this mode. */
       disabled?: boolean;
-      /** Suggested filename for the download action. */
       file?: string;
     };
 
@@ -339,8 +503,6 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       ];
 
       if (cfg.env) {
-        // In Portainer mode there is no .env file — but hiding the tab makes it
-        // look like the values vanished. Keep it, disabled, and say why.
         const inlined = mode === 'portainer';
         list.push({
           id: 'env',
@@ -354,29 +516,11 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       }
 
       if (proxy === 'traefik') {
-        list.push({
-          id: 'proxy',
-          label: 'Traefik labels',
-          text: traefikSnippet(),
-          meta: 'labels block',
-          file: 'traefik-labels.yml',
-        });
+        list.push({ id: 'proxy', label: 'Traefik setup', text: traefikSnippet(), meta: 'network + ACME', file: 'traefik-setup.txt' });
       } else if (proxy === 'caddy') {
-        list.push({
-          id: 'proxy',
-          label: 'Caddyfile',
-          text: caddySnippet(),
-          meta: 'reverse proxy',
-          file: 'Caddyfile',
-        });
+        list.push({ id: 'proxy', label: 'Caddyfile', text: caddySnippet(), meta: 'reverse proxy', file: 'Caddyfile' });
       } else if (proxy === 'npm') {
-        list.push({
-          id: 'proxy',
-          label: 'NPM setup',
-          text: npmSnippet(),
-          meta: 'GUI steps',
-          file: 'nginx-proxy-manager.txt',
-        });
+        list.push({ id: 'proxy', label: 'NPM setup', text: npmSnippet(), meta: 'GUI steps', file: 'nginx-proxy-manager.txt' });
       }
 
       return list;
@@ -396,13 +540,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
           let match: RegExpExecArray | null;
           while ((match = pattern.exec(escaped))) {
             out += escaped.slice(last, match.index);
-            const cls = match[1]
-              ? 'ck-k'
-              : match[2]
-                ? 'ck-v'
-                : match[3]
-                  ? 'ck-s'
-                  : 'ck-c';
+            const cls = match[1] ? 'ck-k' : match[2] ? 'ck-v' : match[3] ? 'ck-s' : 'ck-c';
             out += `<span class="${cls}">${match[0]}</span>`;
             last = match.index + match[0].length;
           }
@@ -411,11 +549,6 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
         .join('\n');
     }
 
-    /**
-     * Wrap generated secret values so they can be flashed when regenerated.
-     * The alphabet excludes HTML-special characters, so a literal replace on the
-     * already-highlighted markup is safe; longest first avoids nested matches.
-     */
     function markSecrets(html: string): string {
       const found = Object.values(values)
         .filter((value) => value.length >= 8)
@@ -468,6 +601,49 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       }
     }
 
+    /* --- sliding segmented indicator ------------------------------------ */
+    const gliders = new Map<HTMLElement, HTMLElement>();
+
+    function mountGlider(group: HTMLElement) {
+      let glider = group.querySelector<HTMLElement>('.seg-glider');
+      if (!glider) {
+        glider = document.createElement('span');
+        glider.className = 'seg-glider';
+        group.prepend(glider);
+      }
+      gliders.set(group, glider);
+      return glider;
+    }
+
+    function moveGlider(group: HTMLElement) {
+      const glider = gliders.get(group) ?? mountGlider(group);
+      const active = group.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!active) return;
+      const groupBox = group.getBoundingClientRect();
+      const btnBox = active.getBoundingClientRect();
+      glider.style.width = `${btnBox.width}px`;
+      glider.style.transform = `translateX(${btnBox.left - groupBox.left}px)`;
+    }
+
+    function moveAllGliders() {
+      root!.querySelectorAll<HTMLElement>('.seg').forEach(moveGlider);
+    }
+
+    function syncButtons() {
+      root!.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
+        const on = button.dataset.mode === mode;
+        button.setAttribute('aria-pressed', String(on));
+        button.classList.toggle('text-ink', on);
+        button.classList.toggle('text-muted', !on);
+      });
+      root!.querySelectorAll<HTMLButtonElement>('[data-proxy]').forEach((button) => {
+        const on = button.dataset.proxy === proxy;
+        button.setAttribute('aria-pressed', String(on));
+        button.classList.toggle('text-ink', on);
+        button.classList.toggle('text-muted', !on);
+      });
+    }
+
     function render() {
       const list = tabs();
       const current = currentTab(list);
@@ -479,6 +655,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       codeEl.parentElement?.classList.remove('ck-fade');
       void codeEl.offsetWidth;
       codeEl.parentElement?.classList.add('ck-fade');
+      hostPreview.textContent = host();
     }
 
     function flashElement(el: HTMLElement | null, classes: string[], ms: number) {
@@ -498,26 +675,18 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
 
     function setMode(next: Mode) {
       mode = next;
-      root!.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
-        const on = button.dataset.mode === next;
-        button.setAttribute('aria-pressed', String(on));
-        button.className = on
-          ? 'rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition'
-          : 'rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white';
-      });
+      savePrefs({ mode });
+      syncButtons();
+      moveAllGliders();
       render();
     }
 
     function setProxy(next: ProxyKind) {
       proxy = next;
-      root!.querySelectorAll<HTMLButtonElement>('[data-proxy]').forEach((button) => {
-        const on = button.dataset.proxy === next;
-        button.setAttribute('aria-pressed', String(on));
-        button.className = on
-          ? 'rounded-md bg-slate-800 px-2.5 py-1.5 font-medium text-white transition'
-          : 'rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white';
-      });
+      savePrefs({ proxy });
       activeTab = next === 'none' ? 'compose' : 'proxy';
+      syncButtons();
+      moveAllGliders();
       render();
     }
 
@@ -541,11 +710,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       }
       const original = copyBtn.textContent;
       copyBtn.textContent = '✓ Copied';
-      flashElement(
-        copyBtn,
-        ['bg-emerald-500', 'text-ink-950', 'hover:bg-emerald-400'],
-        1500,
-      );
+      flashElement(copyBtn, ['bg-emerald-500', 'text-slate-950', 'hover:bg-emerald-400'], 1500);
       setTimeout(() => {
         copyBtn.textContent = original;
       }, 1500);
@@ -563,7 +728,6 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       link.click();
       link.remove();
       URL.revokeObjectURL(href);
-
       downloadBtn.textContent = '✓ Saved';
       setTimeout(() => {
         downloadBtn.textContent = '↓ Download';
@@ -584,17 +748,63 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       render();
       flashSecrets();
       regenLabel.textContent = 'Regenerated';
-      flashElement(regenBtn, ['border-emerald-500/50', 'text-emerald-300'], 1400);
+      flashElement(regenBtn, ['border-emerald-500/50', 'text-emerald-400'], 1400);
       setTimeout(() => {
         regenLabel.textContent = 'Regenerate secrets';
       }, 1400);
       announce('New secrets generated in this browser');
     });
 
+    tzInput.addEventListener('input', () => {
+      tz = tzInput.value.trim() || templateTz;
+      savePrefs({ tz });
+      render();
+    });
+
+    root.querySelector('[data-tz-auto]')?.addEventListener('click', () => {
+      tz = detectedTz;
+      tzInput.value = detectedTz;
+      savePrefs({ tz });
+      render();
+      announce(`Timezone set to ${detectedTz}`);
+    });
+
+    domainInput.addEventListener('input', () => {
+      base = baseDomain(domainInput.value);
+      if (base) savePrefs({ baseDomain: base });
+      resetPrefs.classList.toggle('hidden', !base);
+      render();
+    });
+
+    resetPrefs.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(PREFS_KEY);
+      } catch {
+        /* ignore */
+      }
+      base = '';
+      domainInput.value = '';
+      resetPrefs.classList.add('hidden');
+      render();
+      announce('Saved preferences cleared');
+    });
+
     copyBtn.addEventListener('click', copyActive);
     downloadBtn.addEventListener('click', downloadActive);
+    window.addEventListener('resize', moveAllGliders);
+
+    /* Restore saved preferences into the UI. */
+    tzInput.value = tz;
+    domainInput.value = base;
+    resetPrefs.classList.toggle('hidden', !base);
+    if (saved.baseDomain && !base) base = saved.baseDomain;
 
     regenerate();
+    syncButtons();
     render();
+    mountGlider(root.querySelector<HTMLElement>('.seg')!);
+    root.querySelectorAll<HTMLElement>('.seg').forEach(mountGlider);
+    moveAllGliders();
+    requestAnimationFrame(moveAllGliders);
   }
 </script>
