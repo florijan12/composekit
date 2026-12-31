@@ -77,11 +77,20 @@ export function applyProxy(compose, kind, proxy) {
   let portHeader = '';
   let portItems = [];
 
-  // Keep UDP mappings, but re-emit the `ports:` key they belong to.
+  // Keep UDP plus any port that is not the proxied one (DNS 53, SSH 22), and
+  // re-emit the `ports:` key those mappings belong to.
+  const keepsPort = (item) => {
+    if (item.includes('/udp')) return true;
+    const spec = item.replace(/^\s*-\s*/, '').replace(/^"|"$/g, '');
+    const containerPort = Number(spec.split(':').pop()?.replace(/\/(tcp|udp)$/, ''));
+    return Number.isFinite(containerPort) && containerPort !== (proxy?.port ?? -1);
+  };
+
   const flushPorts = () => {
     if (!inPorts) return;
-    const udp = portItems.filter((item) => item.includes('/udp'));
-    if (udp.length > 0) kept.push(portHeader, ...udp);
+    const keep = portItems.filter(keepsPort);
+    if (keep.length !== portItems.length) removed = true;
+    if (keep.length > 0) kept.push(portHeader, ...keep);
     inPorts = false;
     portItems = [];
   };
@@ -91,7 +100,6 @@ export function applyProxy(compose, kind, proxy) {
       flushPorts();
       inPorts = true;
       portHeader = line;
-      removed = true;
       continue;
     }
     if (inPorts) {

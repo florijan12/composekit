@@ -378,12 +378,23 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       let portHeader = '';
       let portItems: string[] = [];
 
-      // UDP mappings (VPN, mDNS, QUIC) cannot traverse an HTTP proxy, so they
-      // stay published — with the `ports:` header they belong to.
+      /**
+       * A reverse proxy only replaces the *web* port. DNS (53), SSH (22) and
+       * UDP tunnels must stay published, so keep every mapping whose container
+       * port is not the proxied one — and re-emit the `ports:` key it belongs to.
+       */
+      const keepsPort = (item: string) => {
+        if (item.includes('/udp')) return true;
+        const spec = item.replace(/^\s*-\s*/, '').replace(/^"|"$/g, '');
+        const containerPort = Number(spec.split(':').pop()?.replace(/\/(tcp|udp)$/, ''));
+        return Number.isFinite(containerPort) && containerPort !== cfg.proxy.port;
+      };
+
       const flushPorts = () => {
         if (!inPorts) return;
-        const udp = portItems.filter((item) => item.includes('/udp'));
-        if (udp.length > 0) kept.push(portHeader, ...udp);
+        const keep = portItems.filter(keepsPort);
+        if (keep.length !== portItems.length) removedPorts = true;
+        if (keep.length > 0) kept.push(portHeader, ...keep);
         inPorts = false;
         portItems = [];
       };
@@ -393,7 +404,6 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
           flushPorts();
           inPorts = true;
           portHeader = line;
-          removedPorts = true;
           continue;
         }
         if (inPorts) {
