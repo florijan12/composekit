@@ -11,10 +11,20 @@ interface Props {
   caption: string;
   /** Panel header title, e.g. "docker-compose.yml". */
   filename?: string;
+  /** System prep from the runbook, shown as a comment in the deploy script. */
+  prereq?: string;
 }
 
-const { slug, compose, env = '', secrets = [], proxy, caption, filename = 'docker-compose.yml' } =
-  Astro.props;
+const {
+  slug,
+  compose,
+  env = '',
+  secrets = [],
+  proxy,
+  caption,
+  filename = 'docker-compose.yml',
+  prereq = '',
+} = Astro.props;
 
 const config = {
   slug,
@@ -24,6 +34,7 @@ const config = {
   proxy,
   caption,
   filename,
+  prereq,
 };
 
 // Escape `<` so a stray `</script>` inside a template can never break out.
@@ -181,6 +192,8 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
 <script type="application/json" data-ck-config is:inline set:html={configJson}></script>
 
 <script>
+  import { buildBootstrapScript } from '../lib/merge.js';
+
   type Secret = { key: string; kind: 'hex' | 'base64' | 'password'; bytes: number };
   type Proxy = { service: string; port: number; host: string; websocket: boolean };
   type Config = {
@@ -191,6 +204,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     proxy: Proxy;
     caption: string;
     filename?: string;
+    prereq?: string;
   };
 
   const PREFS_KEY = 'ck-prefs-v1';
@@ -542,6 +556,21 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
         });
       }
 
+      if (mode === 'cli') {
+        list.push({
+          id: 'deploy',
+          label: '⚡ One-paste deploy',
+          text: buildBootstrapScript({
+            dir: cfg.slug,
+            compose: composeFile(),
+            env: envFile(),
+            prereq: cfg.prereq ?? '',
+          }),
+          meta: 'bash · heredoc, no curl',
+          file: `deploy-${cfg.slug}.sh`,
+        });
+      }
+
       if (proxy === 'traefik') {
         list.push({ id: 'proxy', label: 'Traefik setup', text: traefikSnippet(), meta: 'network + ACME', file: 'traefik-setup.txt' });
       } else if (proxy === 'caddy') {
@@ -611,11 +640,16 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
           button.textContent = tab.label;
         }
 
+        const boost = tab.id === 'deploy';
         button.className = tab.disabled
           ? 'cursor-not-allowed whitespace-nowrap rounded-md border border-slate-800 bg-white/[0.01] px-2.5 py-1.5 font-mono text-[11px] text-slate-600'
-          : active
-            ? 'whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white'
-            : 'whitespace-nowrap rounded-md border border-slate-800 bg-white/[0.02] px-2.5 py-1.5 font-mono text-[11px] text-slate-400 transition hover:border-slate-700 hover:text-white';
+          : boost && active
+            ? 'whitespace-nowrap rounded-md border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-1.5 font-mono text-[11px] font-medium text-emerald-300'
+            : boost
+              ? 'whitespace-nowrap rounded-md border border-emerald-500/25 bg-emerald-500/[0.06] px-2.5 py-1.5 font-mono text-[11px] text-emerald-400/90 transition hover:border-emerald-500/50 hover:text-emerald-300'
+              : active
+                ? 'whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white'
+                : 'whitespace-nowrap rounded-md border border-slate-800 bg-white/[0.02] px-2.5 py-1.5 font-mono text-[11px] text-slate-400 transition hover:border-slate-700 hover:text-white';
 
         if (!tab.disabled) {
           button.addEventListener('click', () => {

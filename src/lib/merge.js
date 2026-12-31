@@ -108,6 +108,39 @@ function envPrefix(slug) {
 }
 
 /**
+ * Wrap a compose file + .env into a single POSIX script the visitor can read
+ * before running it. Single-quoted heredocs mean nothing inside the YAML — a
+ * generated `$` password included — is expanded by the shell.
+ *
+ * @param {{dir: string, compose: string, env?: string, prereq?: string}} input
+ * @returns {string}
+ */
+export function buildBootstrapScript({ dir, compose, env = '', prereq = '' }) {
+  const lines = [
+    `# One paste into a terminal on the server. Creates ./${dir} and boots it.`,
+    '# Needs only docker with the compose plugin — no curl, no jq, no Python.',
+  ];
+  if (prereq) lines.push(`# Run first if you have not already: ${prereq}`);
+  lines.push('', 'set -e', `mkdir -p ${dir} && cd ${dir}`, '');
+
+  if (env.trim()) {
+    lines.push("cat << 'EOF' > .env", env.trimEnd(), 'EOF', '');
+  }
+
+  lines.push(
+    "cat << 'EOF' > docker-compose.yml",
+    compose.trimEnd(),
+    'EOF',
+    '',
+    'chmod 600 .env 2>/dev/null || true',
+    'docker compose up -d',
+    'docker compose ps',
+  );
+
+  return lines.join('\n');
+}
+
+/**
  * @param {AppTemplate[]} apps
  * @param {Record<string, Record<string, string>>} [secretValues] Values keyed by
  *   app slug, then secret name. Missing entries resolve to an empty string.

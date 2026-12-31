@@ -99,6 +99,12 @@ import { url } from '../lib/paths';
       class="rounded-md border border-line bg-surface-2 px-2.5 py-1.5 font-mono text-[11px] text-muted hover:text-ink"
       >.env</button
     >
+    <button
+      type="button"
+      data-cart-tab="deploy"
+      class="rounded-md border border-emerald-500/25 bg-emerald-500/[0.06] px-2.5 py-1.5 font-mono text-[11px] text-emerald-600 transition hover:border-emerald-500/50 dark:text-emerald-400"
+      >⚡ One-paste deploy</button
+    >
     <div class="ml-auto flex items-center gap-1.5">
       <button
         type="button"
@@ -120,7 +126,7 @@ import { url } from '../lib/paths';
 </dialog>
 
 <script>
-  import { mergeStack } from '../lib/merge.js';
+  import { mergeStack, buildBootstrapScript } from '../lib/merge.js';
 
   type Template = {
     slug: string;
@@ -155,7 +161,7 @@ import { url } from '../lib/paths';
 
   const cart = loadCart();
   let templates: Template[] | null = null;
-  let activeFile: 'compose' | 'env' = 'compose';
+  let activeFile: 'compose' | 'env' | 'deploy' = 'compose';
   let merged = { compose: '', env: '', conflicts: [] as { service: string; owners: string[] }[] };
 
   function saveCart() {
@@ -260,7 +266,17 @@ import { url } from '../lib/paths';
     const summary = dialog.querySelector<HTMLElement>('[data-cart-summary]');
     const conflictEl = dialog.querySelector<HTMLElement>('[data-cart-conflict]');
 
-    if (codeEl) codeEl.textContent = activeFile === 'compose' ? merged.compose : merged.env;
+    if (codeEl) {
+      if (activeFile === 'compose') codeEl.textContent = merged.compose;
+      else if (activeFile === 'env') codeEl.textContent = merged.env;
+      else {
+        codeEl.textContent = buildBootstrapScript({
+          dir: 'composekit-stack',
+          compose: merged.compose,
+          env: merged.env,
+        });
+      }
+    }
     if (summary) {
       const selected = selectedTemplates();
       const total = merged.compose ? selected.reduce((sum, t) => sum + t.ramMb, 0) : 0;
@@ -304,8 +320,14 @@ import { url } from '../lib/paths';
     URL.revokeObjectURL(href);
   }
 
+  function activeText(): string {
+    if (activeFile === 'compose') return merged.compose;
+    if (activeFile === 'env') return merged.env;
+    return buildBootstrapScript({ dir: 'composekit-stack', compose: merged.compose, env: merged.env });
+  }
+
   async function copyActive() {
-    const text = activeFile === 'compose' ? merged.compose : merged.env;
+    const text = activeText();
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -361,7 +383,8 @@ import { url } from '../lib/paths';
 
   dialog?.querySelectorAll<HTMLElement>('[data-cart-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeFile = tab.dataset.cartTab === 'env' ? 'env' : 'compose';
+      const id = tab.dataset.cartTab;
+      activeFile = id === 'env' ? 'env' : id === 'deploy' ? 'deploy' : 'compose';
       paintDialog();
     });
   });
@@ -378,6 +401,10 @@ import { url } from '../lib/paths';
   });
 
   dialog?.querySelector('[data-cart-download]')?.addEventListener('click', () => {
+    if (activeFile === 'deploy') {
+      download('deploy-stack.sh', activeText());
+      return;
+    }
     download('docker-compose.yml', merged.compose);
     download('stack.env', merged.env);
   });

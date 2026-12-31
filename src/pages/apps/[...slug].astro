@@ -31,6 +31,11 @@ const monthYear = new Date(d.verified).toLocaleDateString('en-US', {
   year: 'numeric',
 });
 
+// Surface a genuine system prerequisite (mkdir/chown/sysctl/…) as a comment in
+// the deploy script. Never executed — the visitor reads it and decides.
+const prereqCmd = d.runbook?.gotcha?.cmd ?? '';
+const prereq = /^(mkdir|sudo|chmod|chown|systemctl|sysctl)/.test(prereqCmd) ? prereqCmd : undefined;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -140,6 +145,7 @@ const jsonLd = {
         secrets={d.secrets}
         proxy={d.proxy}
         caption={`image: ${d.image}`}
+        prereq={prereq}
       />
     </div>
 

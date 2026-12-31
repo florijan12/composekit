@@ -28,6 +28,7 @@ browser, copy, done.
 | **Live domain + timezone customizer** | Type your domain once: every `example.com` URL, proxy label and ACME email is rewritten, published ports are dropped when a proxy is selected, and the choice is remembered for the rest of the catalog (`localStorage`, key `ck-prefs-v1`). |
 | **Light + dark themes** | Semantic CSS tokens (`--color-canvas`, `--color-ink`, …) flipped by `data-theme`; the OS preference is the default and the toggle persists. The code panel stays dark in both, because the YAML colouring is tuned for it. |
 | **⌘K command palette** | Native `<dialog>` over a static `search.json` index — jumps to apps, stacks and filters without a search service. |
+| **One-paste deploy** | A third tab wraps the compose file and `.env` into a self-contained POSIX script (`mkdir`, quoted heredocs, `chmod 600 .env`, `docker compose up -d`). Nothing is fetched: every line is visible before you run it, and generated secrets are baked in. The stack builder exports the merged equivalent. |
 | **Runbook per app** | Under every compose card: a host gotcha that actually blocks first boot (port 53 held by `systemd-resolved`, Redis overcommit, bcrypt hash quoting), the first-boot URL/step, the folders to back up, and a safe-update command — each copyable. |
 | **Stack builder** | Tick cards to combine templates: live combined RAM against a chosen host size, then export a merged `docker-compose.yml` + `.env`. Env keys are namespaced per app, ports are dropped, and service-name collisions are refused rather than silently merged. |
 
