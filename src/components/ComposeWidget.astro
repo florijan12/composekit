@@ -1,0 +1,411 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  app: CollectionEntry<'apps'>;
+}
+
+const { app } = Astro.props;
+const d = app.data;
+
+const config = {
+  slug: app.id,
+  compose: d.compose,
+  env: d.env ?? '',
+  secrets: d.secrets,
+  proxy: d.proxy,
+  image: d.image,
+  port: d.defaultPort,
+};
+
+// Escape `<` so a stray `</script>` inside a template can never break out.
+const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
+---
+
+<section id="deploy" class="scroll-mt-20">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div
+      class="inline-flex rounded-lg border border-slate-800 bg-ink-900 p-1 text-xs"
+      role="tablist"
+      aria-label="Compose flavour"
+    >
+      <button
+        type="button"
+        data-mode="cli"
+        aria-selected="true"
+        class="rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition"
+        >CLI</button
+      >
+      <button
+        type="button"
+        data-mode="portainer"
+        aria-selected="false"
+        class="rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white"
+        >Portainer / Dockge</button
+      >
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-[11px] uppercase tracking-wider text-slate-500">Proxy</span>
+      <div class="inline-flex rounded-lg border border-slate-800 bg-ink-900 p-1 text-xs">
+        <button type="button" data-proxy="none" aria-pressed="true" class="rounded-md bg-slate-800 px-2.5 py-1.5 font-medium text-white transition">None</button>
+        <button type="button" data-proxy="traefik" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white">Traefik</button>
+        <button type="button" data-proxy="caddy" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white">Caddy</button>
+        <button type="button" data-proxy="npm" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white">NPM</button>
+      </div>
+      <button
+        type="button"
+        data-action="secrets"
+        class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
+        title="New random values, generated in this browser with crypto.getRandomValues()"
+        >🔑 Regenerate secrets</button
+      >
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-slate-800 bg-ink-900 shadow-[0_20px_60px_-30px_rgba(2,132,199,0.45)]">
+    <div
+      class="flex items-center justify-between gap-3 border-b border-slate-800 bg-ink-850/70 px-3 py-2"
+    >
+      <div class="flex min-w-0 gap-1 overflow-x-auto" data-tabs></div>
+      <div class="flex shrink-0 items-center gap-2">
+        <span class="hidden font-mono text-[11px] text-slate-500 sm:inline" data-meta></span>
+        <button
+          type="button"
+          data-copy
+          class="rounded-md bg-brand-500 px-3 py-1.5 font-mono text-[11px] font-semibold text-ink-950 transition hover:bg-brand-400"
+          >Copy</button
+        >
+      </div>
+    </div>
+
+    <pre class="max-h-[34rem] overflow-auto p-4 text-[12.5px] leading-[1.65]"><code data-code class="font-mono text-slate-200">{d.compose}</code></pre>
+  </div>
+
+  <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] leading-relaxed text-slate-500">
+    <span>
+      <span class="text-slate-400">Secrets are generated in this browser</span> with
+      <code class="rounded bg-white/5 px-1 py-0.5 font-mono text-[10.5px] text-slate-300"
+        >crypto.getRandomValues()</code
+      >
+      — nothing is sent to a server.
+    </span>
+  </div>
+</section>
+
+<script type="application/json" data-ck-config is:inline set:html={configJson}></script>
+
+<script>
+  type Secret = { key: string; kind: 'hex' | 'base64' | 'password'; bytes: number; label?: string };
+  type Proxy = { service: string; port: number; host: string; websocket: boolean };
+  type Config = {
+    slug: string;
+    compose: string;
+    env: string;
+    secrets: Secret[];
+    proxy: Proxy;
+    image: string;
+    port: number;
+  };
+
+  const root = document.getElementById('deploy');
+  const rawConfig = document.querySelector('[data-ck-config]');
+  if (root && rawConfig) {
+    const cfg: Config = JSON.parse(rawConfig.textContent || '{}');
+
+    const tabsEl = root.querySelector<HTMLElement>('[data-tabs]')!;
+    const codeEl = root.querySelector<HTMLElement>('[data-code]')!;
+    const metaEl = root.querySelector<HTMLElement>('[data-meta]')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+
+    type Mode = 'cli' | 'portainer';
+    type ProxyKind = 'none' | 'traefik' | 'caddy' | 'npm';
+
+    let mode: Mode = 'cli';
+    let proxy: ProxyKind = 'none';
+    let activeTab = 'compose';
+    let values: Record<string, string> = {};
+
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_+';
+
+    function randomBytes(n: number): Uint8Array {
+      const bytes = new Uint8Array(n);
+      crypto.getRandomValues(bytes);
+      return bytes;
+    }
+
+    function secretValue(secret: Secret): string {
+      const bytes = randomBytes(secret.bytes);
+      if (secret.kind === 'hex') {
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      if (secret.kind === 'base64') {
+        return btoa(String.fromCharCode(...bytes))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+      }
+      return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('');
+    }
+
+    function regenerate() {
+      values = {};
+      for (const secret of cfg.secrets) values[secret.key] = secretValue(secret);
+    }
+
+    /** `.env` file with `{{KEY}}` placeholders resolved to real values. */
+    function envFile(): string {
+      return cfg.env
+        .replace(/\{\{([A-Z0-9_]+)\}\}/g, (_m, key: string) => values[key] ?? '')
+        .trim();
+    }
+
+    /** KEY=VALUE pairs pulled out of the rendered `.env`. */
+    function envMap(): Record<string, string> {
+      const map: Record<string, string> = {};
+      for (const line of envFile().split('\n')) {
+        const match = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+        if (match) map[match[1]] = match[2];
+      }
+      return map;
+    }
+
+    function inlineVars(text: string, map: Record<string, string>): string {
+      return text.replace(/\$\{([A-Z0-9_]+)\}/g, (whole, key: string) => map[key] ?? whole);
+    }
+
+    /**
+     * Portainer / Dockge paste compose files are parsed without a project
+     * directory, so relative bind mounts resolve against `/data` (Portainer) or
+     * the stacks folder (Dockge). Absolute paths are the portable answer.
+     */
+    function absoluteVolumes(text: string, slug: string): string {
+      return text
+        .split('\n')
+        .map((line) =>
+          line.replace(/^(\s*-\s*)\.\/([^:\s]+)(:.*)$/, `$1/opt/stacks/${slug}/$2$3`),
+        )
+        .join('\n');
+    }
+
+    function composeFile(): string {
+      const base = cfg.compose.trim();
+      if (mode === 'cli') return base;
+      return absoluteVolumes(inlineVars(base, envMap()), cfg.slug);
+    }
+
+    function traefikSnippet(): string {
+      const { service, port, host, websocket } = cfg.proxy;
+      const lines = [
+        `    labels:`,
+        `      - traefik.enable=true`,
+        `      - traefik.http.routers.${service}.rule=Host(\`${host}\`)`,
+        `      - traefik.http.routers.${service}.entrypoints=websecure`,
+        `      - traefik.http.routers.${service}.tls.certresolver=letsencrypt`,
+        `      - traefik.http.services.${service}.loadbalancer.server.port=${port}`,
+        websocket ? `      # WebSockets are proxied automatically by Traefik.` : '',
+      ];
+      return [
+        `# Paste these lines under the "${service}:" service in your compose file,`,
+        `# at the same indentation as "image:", then start the stack.`,
+        `# The container must share a network with Traefik (usually "proxy").`,
+        ``,
+        ...lines.filter(Boolean),
+      ].join('\n');
+    }
+
+    function caddySnippet(): string {
+      const { service, port, host } = cfg.proxy;
+      return [
+        `# Caddyfile — Caddy handles TLS automatically via Let's Encrypt.`,
+        `# Caddy and "${service}" must share a Docker network.`,
+        ``,
+        `${host} {`,
+        `\treverse_proxy ${service}:${port}`,
+        `}`,
+      ].join('\n');
+    }
+
+    function npmSnippet(): string {
+      const { service, port, host } = cfg.proxy;
+      return [
+        `# Nginx Proxy Manager — GUI setup`,
+        ``,
+        `1. Hosts → Proxy Hosts → Add Proxy Host`,
+        `   Domain Names:     ${host}`,
+        `   Scheme:           http`,
+        `   Forward Hostname: ${service}      (or the host's LAN IP + its published port)`,
+        `   Forward Port:     ${port}`,
+        `   Block Common Exploits: on`,
+        ``,
+        `2. SSL tab → Request a new SSL certificate (Let's Encrypt)`,
+        `   → tick "Force SSL" and "HTTP/2 Support" → Save`,
+        ``,
+        `3. NPM must share a Docker network with "${service}".`,
+        `   Without that, use the host's LAN IP and port ${port} instead.`,
+      ].join('\n');
+    }
+
+    type Tab = { id: string; label: string; text: string; meta: string };
+
+    function tabs(): Tab[] {
+      const list: Tab[] = [
+        {
+          id: 'compose',
+          label: 'docker-compose.yml',
+          text: composeFile(),
+          meta:
+            mode === 'cli'
+              ? `image: ${cfg.image}`
+              : `image: ${cfg.image} · inline env`,
+        },
+      ];
+
+      if (mode === 'cli' && cfg.env) {
+        list.push({
+          id: 'env',
+          label: '.env',
+          text: envFile(),
+          meta: 'sits next to docker-compose.yml',
+        });
+      }
+
+      if (proxy === 'traefik') {
+        list.push({ id: 'proxy', label: 'Traefik labels', text: traefikSnippet(), meta: 'labels block' });
+      } else if (proxy === 'caddy') {
+        list.push({ id: 'proxy', label: 'Caddyfile', text: caddySnippet(), meta: 'reverse proxy' });
+      } else if (proxy === 'npm') {
+        list.push({ id: 'proxy', label: 'NPM setup', text: npmSnippet(), meta: 'GUI steps' });
+      }
+
+      return list;
+    }
+
+    const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+
+    function highlight(code: string): string {
+      return code
+        .split('\n')
+        .map((line) => {
+          const escaped = line.replace(/[&<>]/g, (c) => ESCAPES[c]);
+          const pattern =
+            /(^\s*(?:-\s+)?[\w.$-]+:)|(\$\{[A-Z0-9_]+\})|("[^"]*")|(#[^\n]*)/g;
+          let out = '';
+          let last = 0;
+          let match: RegExpExecArray | null;
+          while ((match = pattern.exec(escaped))) {
+            out += escaped.slice(last, match.index);
+            const cls = match[1]
+              ? 'ck-k'
+              : match[2]
+                ? 'ck-v'
+                : match[3]
+                  ? 'ck-s'
+                  : 'ck-c';
+            out += `<span class="${cls}">${match[0]}</span>`;
+            last = match.index + match[0].length;
+          }
+          return out + escaped.slice(last);
+        })
+        .join('\n');
+    }
+
+    function renderTabs(list: Tab[]) {
+      if (!list.some((t) => t.id === activeTab)) activeTab = list[0].id;
+
+      tabsEl.innerHTML = '';
+      for (const tab of list) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = tab.label;
+        button.className =
+          tab.id === activeTab
+            ? 'whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white'
+            : 'whitespace-nowrap rounded-md border border-slate-800 bg-white/[0.02] px-2.5 py-1.5 font-mono text-[11px] text-slate-400 transition hover:border-slate-700 hover:text-white';
+        button.addEventListener('click', () => {
+          activeTab = tab.id;
+          render();
+        });
+        tabsEl.appendChild(button);
+      }
+    }
+
+    function render() {
+      const list = tabs();
+      renderTabs(list);
+      const current = list.find((t) => t.id === activeTab) ?? list[0];
+      codeEl.innerHTML = highlight(current.text);
+      metaEl.textContent = current.meta;
+      codeEl.parentElement?.classList.remove('ck-fade');
+      void codeEl.offsetWidth;
+      codeEl.parentElement?.classList.add('ck-fade');
+    }
+
+    function setMode(next: Mode) {
+      mode = next;
+      root!.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
+        const on = button.dataset.mode === next;
+        button.setAttribute('aria-selected', String(on));
+        button.className = on
+          ? 'rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition'
+          : 'rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white';
+      });
+      render();
+    }
+
+    function setProxy(next: ProxyKind) {
+      proxy = next;
+      root!.querySelectorAll<HTMLButtonElement>('[data-proxy]').forEach((button) => {
+        const on = button.dataset.proxy === next;
+        button.setAttribute('aria-pressed', String(on));
+        button.className = on
+          ? 'rounded-md bg-slate-800 px-2.5 py-1.5 font-medium text-white transition'
+          : 'rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white';
+      });
+      activeTab = next === 'none' ? 'compose' : 'proxy';
+      render();
+    }
+
+    async function copyActive() {
+      const list = tabs();
+      const current = list.find((t) => t.id === activeTab) ?? list[0];
+      try {
+        await navigator.clipboard.writeText(current.text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = current.text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      const original = copyBtn.textContent;
+      copyBtn.textContent = '✓ Copied';
+      copyBtn.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
+      setTimeout(() => {
+        copyBtn.textContent = original;
+        copyBtn.classList.remove('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
+      }, 1600);
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.mode as Mode));
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-proxy]').forEach((button) => {
+      button.addEventListener('click', () => setProxy(button.dataset.proxy as ProxyKind));
+    });
+
+    root.querySelector('[data-action="secrets"]')?.addEventListener('click', () => {
+      regenerate();
+      render();
+    });
+
+    copyBtn.addEventListener('click', copyActive);
+
+    regenerate();
+    render();
+  }
+</script>

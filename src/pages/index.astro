@@ -1,16 +1,148 @@
 ---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import AppGrid from '../components/AppGrid.astro';
+
+const apps = await getCollection('apps');
+
+const categories = [...new Set(apps.map((app) => app.data.category))].sort();
+const sorted = [...apps].sort((a, b) => {
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return a.data.title.localeCompare(b.data.title);
+});
+
+const lightCount = apps.filter((app) => app.data.ramMb <= 256).length;
+const total = apps.length;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base
+  title="ComposeKit — Docker Compose templates that actually boot"
+  description={`${total} self-hosted Docker Compose templates, each validated with docker compose config. CLI and Portainer variants, in-browser secret generation, and Traefik / Caddy / NPM snippets.`}
+>
+  <section class="relative overflow-hidden border-b border-white/5">
+    <div class="grid-lines pointer-events-none absolute inset-0 -z-10"></div>
+
+    <div class="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:pt-20">
+      <p
+        class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-slate-400"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        {total} templates · validated {new Date().toISOString().slice(0, 10)}
+      </p>
+
+      <h1
+        class="max-w-3xl text-balance text-4xl font-semibold tracking-tight text-white sm:text-5xl"
+      >
+        Docker Compose that boots on the <span class="text-brand-400">first try</span>.
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+        Every template here is a real, running stack — not a link to someone's README. Pick an app,
+        toggle <span class="text-slate-200">CLI</span> or <span class="text-slate-200">Portainer</span
+        >, generate your secrets in the browser, copy, done.
+      </p>
+
+      <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-slate-500">
+        <li class="flex items-center gap-1.5">
+          <span class="text-emerald-400">✓</span>
+          <code class="font-mono">docker compose config</code> validated
+        </li>
+        <li class="flex items-center gap-1.5">
+          <span class="text-emerald-400">✓</span> Portainer / Dockge ready
+        </li>
+        <li class="flex items-center gap-1.5">
+          <span class="text-emerald-400">✓</span> Secrets generated locally
+        </li>
+        <li class="flex items-center gap-1.5">
+          <span class="text-emerald-400">✓</span> Traefik · Caddy · Nginx Proxy Manager
+        </li>
+      </ul>
+
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-lg border border-white/8 bg-ink-900/60 px-3 py-2.5">
+          <div class="font-mono text-lg text-slate-100">{total}</div>
+          <div class="text-[11px] text-slate-500">apps</div>
+        </div>
+        <div class="rounded-lg border border-white/8 bg-ink-900/60 px-3 py-2.5">
+          <div class="font-mono text-lg text-slate-100">{lightCount}</div>
+          <div class="text-[11px] text-slate-500">under 256 MB RAM</div>
+        </div>
+        <div class="rounded-lg border border-white/8 bg-ink-900/60 px-3 py-2.5">
+          <div class="font-mono text-lg text-slate-100">{categories.length}</div>
+          <div class="text-[11px] text-slate-500">categories</div>
+        </div>
+        <div class="rounded-lg border border-white/8 bg-ink-900/60 px-3 py-2.5">
+          <div class="font-mono text-lg text-slate-100">0</div>
+          <div class="text-[11px] text-slate-500">trackers or ads</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="mb-5 flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-semibold tracking-tight text-white">Browse templates</h2>
+        <p class="mt-0.5 text-[12.5px] text-slate-500">
+          Filter by what it replaces, how much RAM it needs, or whether it runs on a Pi.
+        </p>
+      </div>
+      <a href="/apps/" class="hidden shrink-0 text-[12px] text-brand-300 hover:text-brand-200 sm:block"
+        >Open full directory →</a
+      >
+    </div>
+
+    <AppGrid apps={sorted} categories={categories} />
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-4">
+    <div class="grid gap-3 md:grid-cols-3">
+      <div class="rounded-xl border border-white/8 bg-ink-900/50 p-5">
+        <div class="mb-2 font-mono text-[11px] text-brand-300">01 · pick</div>
+        <h3 class="text-sm font-semibold text-white">Real specs, not guesses</h3>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-400">
+          RAM figures come from <code class="font-mono text-[11px] text-slate-300">docker stats</code
+          > after the stack settles, so "runs on a Pi" means it actually did.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/8 bg-ink-900/50 p-5">
+        <div class="mb-2 font-mono text-[11px] text-brand-300">02 · generate</div>
+        <h3 class="text-sm font-semibold text-white">Secrets in your browser</h3>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-400">
+          Passwords, tokens and app keys are produced with
+          <code class="font-mono text-[11px] text-slate-300">crypto.getRandomValues()</code> — no
+          server, no logging, no defaults left to chance.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/8 bg-ink-900/50 p-5">
+        <div class="mb-2 font-mono text-[11px] text-brand-300">03 · deploy</div>
+        <h3 class="text-sm font-semibold text-white">Paste-and-run variants</h3>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-400">
+          CLI mode gives you a real <code class="font-mono text-[11px] text-slate-300">.env</code>;
+          Portainer mode inlines every variable and makes bind mounts absolute — which is exactly
+          what those GUIs break on.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pt-10">
+    <div
+      class="flex flex-col items-start gap-4 rounded-xl border border-brand-500/20 bg-brand-500/[0.06] p-6 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div>
+        <h2 class="text-sm font-semibold text-white">Missing an app?</h2>
+        <p class="mt-1 text-[12.5px] text-slate-400">
+          Templates are plain Markdown — open a PR with the Compose file you actually run.
+        </p>
+      </div>
+      <a
+        href="https://github.com/florijan12/composekit/issues/new"
+        target="_blank"
+        rel="noopener"
+        class="shrink-0 rounded-lg bg-brand-500 px-4 py-2 text-[13px] font-semibold text-ink-950 transition hover:bg-brand-400"
+        >Submit a template</a
+      >
+    </div>
+  </section>
+</Base>

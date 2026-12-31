@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AppGrid from '../../components/AppGrid.astro';
+
+const apps = await getCollection('apps');
+const categories = [...new Set(apps.map((app) => app.data.category))].sort();
+const sorted = [...apps].sort((a, b) => {
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return a.data.title.localeCompare(b.data.title);
+});
+---
+
+<Base
+  title="All Docker Compose templates — ComposeKit"
+  description={`Browse all ${apps.length} validated self-hosted Docker Compose templates: ${categories.join(', ')}.`}
+>
+  <section class="mx-auto max-w-6xl px-4 pb-8 pt-12">
+    <nav class="mb-4 text-[11.5px] text-slate-500">
+      <a href="/" class="hover:text-slate-300">Home</a>
+      <span class="mx-1.5 text-slate-700">/</span>
+      <span class="text-slate-300">Apps</span>
+    </nav>
+
+    <h1 class="text-3xl font-semibold tracking-tight text-white">All templates</h1>
+    <p class="mt-2 max-w-2xl text-[14px] text-slate-400">
+      {apps.length} self-hosted apps with a tested Compose file, real RAM footprint, and copy-ready
+      reverse-proxy config.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-16">
+    <AppGrid apps={sorted} categories={categories} />
+  </section>
+</Base>

@@ -1,0 +1,218 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ComposeWidget from '../../components/ComposeWidget.astro';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({ params: { slug: app.id }, props: { appId: app.id } }));
+}
+
+const { appId } = Astro.props;
+const apps = await getCollection('apps');
+const app = apps.find((entry) => entry.id === appId)!;
+const d = app.data;
+
+const { Content } = await render(app);
+
+const related = apps
+  .filter((entry) => entry.id !== app.id)
+  .sort((a, b) => {
+    const aScore = (a.data.category === d.category ? 0 : 1) + a.data.ramMb / 100000;
+    const bScore = (b.data.category === d.category ? 0 : 1) + b.data.ramMb / 100000;
+    return aScore - bScore;
+  })
+  .slice(0, 3);
+
+const monthYear = new Date(d.verified).toLocaleDateString('en-US', {
+  month: 'short',
+  year: 'numeric',
+});
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: d.title,
+  applicationCategory: 'ServerApplication',
+  operatingSystem: 'Linux (Docker)',
+  description: d.tagline,
+  url: `${Astro.site}apps/${app.id}/`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Base
+  title={`${d.title} docker-compose.yml — ComposeKit`}
+  description={`${d.tagline} Copy-ready Docker Compose file for ${d.title} (${d.ram} RAM, CLI and Portainer variants) with generated secrets and reverse-proxy config.`}
+  keywords={[
+    `${d.title.toLowerCase()} docker compose`,
+    `${d.title.toLowerCase()} compose file`,
+    `${d.title.toLowerCase()} self hosted`,
+    `${d.title.toLowerCase()} portainer`,
+    ...d.replaces.map((r) => `${d.title.toLowerCase()} alternative to ${r.toLowerCase()}`),
+  ]}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+
+  <div class="mx-auto max-w-4xl px-4 pb-16 pt-8">
+    <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-500">
+      <a href="/" class="hover:text-slate-300">Home</a>
+      <span class="text-slate-700">/</span>
+      <a href="/apps/" class="hover:text-slate-300">Apps</a>
+      <span class="text-slate-700">/</span>
+      <a href={`/apps/?cat=${encodeURIComponent(d.category)}`} class="hover:text-slate-300"
+        >{d.category}</a
+      >
+      <span class="text-slate-700">/</span>
+      <span class="text-slate-300">{d.title}</span>
+    </nav>
+
+    <header class="border-b border-white/8 pb-7">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-semibold tracking-tight text-white">{d.title}</h1>
+        <span
+          class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-400"
+          >✓ Verified {monthYear}</span
+        >
+      </div>
+
+      <p class="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-slate-400">{d.tagline}</p>
+
+      <div class="mt-4 flex flex-wrap gap-1.5 text-[11.5px]">
+        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+          RAM <span class="font-mono text-brand-300">{d.ram}</span>
+        </span>
+        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+          Port <span class="font-mono text-slate-100">{d.defaultPort}</span>
+        </span>
+        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+          Arch <span class="font-mono text-slate-100">{d.arch.join(' · ')}</span>
+        </span>
+        {d.disk && (
+          <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+            Disk <span class="font-mono text-slate-100">{d.disk}</span>
+          </span>
+        )}
+        {
+          d.replaces.length > 0 && (
+            <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+              Replaces <span class="text-slate-100">{d.replaces.join(', ')}</span>
+            </span>
+          )
+        }
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-[12px]">
+        <a
+          href={d.github}
+          target="_blank"
+          rel="noopener"
+          class="rounded-md border border-slate-800 bg-ink-900 px-2.5 py-1.5 text-slate-300 transition hover:border-slate-700 hover:text-white"
+          >Source ↗</a
+        >
+        <a
+          href={d.website}
+          target="_blank"
+          rel="noopener"
+          class="rounded-md border border-slate-800 bg-ink-900 px-2.5 py-1.5 text-slate-300 transition hover:border-slate-700 hover:text-white"
+          >Website ↗</a
+        >
+        {d.docs && (
+          <a
+            href={d.docs}
+            target="_blank"
+            rel="noopener"
+            class="rounded-md border border-slate-800 bg-ink-900 px-2.5 py-1.5 text-slate-300 transition hover:border-slate-700 hover:text-white"
+            >Docs ↗</a
+          >
+        )}
+        <span class="ml-1 font-mono text-[11px] text-slate-500">{d.image}</span>
+      </div>
+    </header>
+
+    <div class="mt-7">
+      <ComposeWidget app={app} />
+    </div>
+
+    <div class="mt-12 grid gap-8 lg:grid-cols-[1fr_16rem]">
+      <article class="prose-ck">
+        <Content />
+      </article>
+
+      <aside class="space-y-4">
+        <div class="rounded-xl border border-white/8 bg-ink-900/60 p-4">
+          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-slate-500">At a glance</h2>
+          <dl class="space-y-1.5 text-[12px]">
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Category</dt>
+              <dd class="text-slate-300">{d.category}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Container port</dt>
+              <dd class="font-mono text-slate-300">{d.proxy.port}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Architecture</dt>
+              <dd class="font-mono text-slate-300">{d.arch.join(', ')}</dd>
+            </div>
+            {d.version && (
+              <div class="flex justify-between gap-2">
+                <dt class="text-slate-500">Tested tag</dt>
+                <dd class="font-mono text-slate-300">{d.version}</dd>
+              </div>
+            )}
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Verified</dt>
+              <dd class="text-slate-300">{monthYear}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="rounded-xl border border-white/8 bg-ink-900/60 p-4">
+          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-slate-500">Secrets generated</h2>
+          {d.secrets.length > 0 ? (
+            <ul class="space-y-1 font-mono text-[11px] text-slate-400">
+              {d.secrets.map((secret) => (
+                <li class="truncate">• {secret.key}</li>
+              ))}
+            </ul>
+          ) : (
+            <p class="text-[12px] text-slate-500">
+              This app ships with no required secrets — defaults work out of the box.
+            </p>
+          )}
+        </div>
+
+        <a
+          href="https://github.com/florijan12/composekit/issues/new"
+          target="_blank"
+          rel="noopener"
+          class="block rounded-xl border border-white/8 bg-white/[0.02] p-4 text-[12px] text-slate-400 transition hover:border-brand-500/30 hover:text-slate-200"
+        >
+          Found a bug in this template?<br />
+          <span class="text-brand-300">Open an issue →</span>
+        </a>
+      </aside>
+    </div>
+
+    <section class="mt-14 border-t border-white/8 pt-8">
+      <h2 class="text-sm font-semibold tracking-tight text-white">Related templates</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        {
+          related.map((entry) => (
+            <a
+              href={`/apps/${entry.id}/`}
+              class="rounded-lg border border-white/8 bg-ink-900/60 p-3.5 transition hover:border-brand-500/40"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[13px] font-medium text-slate-100">{entry.data.title}</span>
+                <span class="font-mono text-[10px] text-brand-300">{entry.data.ram}</span>
+              </div>
+              <p class="mt-1 line-clamp-2 text-[11.5px] text-slate-500">{entry.data.tagline}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>

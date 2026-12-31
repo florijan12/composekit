@@ -1,1 +1,188 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, monospace;
+
+  --color-brand-300: #7dd3fc;
+  --color-brand-400: #38bdf8;
+  --color-brand-500: #0ea5e9;
+  --color-brand-600: #0284c7;
+
+  --color-ink-950: #070a0f;
+  --color-ink-900: #0b1017;
+  --color-ink-850: #0e141d;
+  --color-ink-800: #121a24;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-ink-950);
+    background-image:
+      radial-gradient(60rem 40rem at 15% -10%, rgba(14, 165, 233, 0.12), transparent 60%),
+      radial-gradient(50rem 35rem at 100% 0%, rgba(56, 189, 248, 0.07), transparent 55%);
+    background-repeat: no-repeat;
+  }
+
+  ::selection {
+    background: rgba(56, 189, 248, 0.28);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #24303d transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #24303d;
+    border-radius: 9999px;
+  }
+}
+
+/* Thin hairline grid used behind the hero. */
+.grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(70% 60% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Rendered app notes (Markdown body). */
+.prose-ck {
+  color: #cbd5e1;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.prose-ck > * + * {
+  margin-top: 1.15em;
+}
+
+.prose-ck h2 {
+  margin-top: 2em;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.prose-ck h3 {
+  margin-top: 1.6em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.prose-ck ul,
+.prose-ck ol {
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.prose-ck ul {
+  list-style: disc;
+}
+
+.prose-ck ol {
+  list-style: decimal;
+}
+
+.prose-ck li::marker {
+  color: #38bdf8;
+}
+
+.prose-ck strong {
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.prose-ck a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prose-ck code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.3rem;
+  background: #16202b;
+  border: 1px solid #223140;
+  color: #bae6fd;
+}
+
+.prose-ck pre {
+  background: #0b1017;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.prose-ck pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+}
+
+.prose-ck blockquote {
+  border-left: 2px solid #38bdf8;
+  padding-left: 0.9rem;
+  color: #94a3b8;
+}
+
+.prose-ck hr {
+  border-color: #1e293b;
+}
+
+/* YAML syntax colours injected by the compose widget. */
+.ck-k {
+  color: #7dd3fc;
+}
+
+.ck-v {
+  color: #fcd34d;
+}
+
+.ck-s {
+  color: #c4b5fd;
+}
+
+.ck-c {
+  color: #64748b;
+  font-style: italic;
+}
+
+/* Fade-in for the client-rendered snippets. */
+@keyframes ck-fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ck-fade {
+  animation: ck-fade 0.18s ease-out both;
+}

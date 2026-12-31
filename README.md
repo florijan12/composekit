@@ -1,43 +1,133 @@
-# Astro Starter Kit: Minimal
+# ComposeKit
 
-```sh
-npm create astro@latest -- --template minimal
+Verified Docker Compose templates for self-hosted apps — with the part every
+"awesome self-hosted" list skips: **a Compose file that actually boots.**
+
+Pick an app, toggle **CLI** or **Portainer**, generate your secrets in the
+browser, copy, done.
+
+```
+https://composekit.dev              → searchable, filterable directory
+/apps/vaultwarden                   → one page per app, interactive compose card
+/apps/?max=256&arch=arm64           → filters are URL-addressable
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## What makes it different
 
-## 🚀 Project Structure
+| Feature | Why it matters |
+| --- | --- |
+| **CLI ↔ Portainer / Dockge toggle** | Web GUIs parse compose files without a project directory, so relative `./data` mounts land in `/data`. Portainer mode inlines every `${VAR}` and rewrites mounts to `/opt/stacks/<app>/…`. |
+| **Secrets generated in the browser** | `crypto.getRandomValues()` fills `POSTGRES_PASSWORD`, `ADMIN_TOKEN`, `N8N_ENCRYPTION_KEY`… Nothing is sent to a server; the page ships no secrets and logs none. |
+| **Reverse-proxy tabs** | Traefik labels, a Caddyfile, or Nginx Proxy Manager steps — generated from each app's real service name and container port. |
+| **`docker compose config` in CI** | Every template is parsed by Docker itself on push, on PR, and weekly, so broken YAML never reaches the site. |
+| **Realistic RAM figures** | `docker stats` after the stack settles, not a copy-pasted marketing number. |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Stack
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+- **Astro 7** (static output, zero JS except the compose widget)
+- **Tailwind CSS 4** via `@tailwindcss/vite`
+- **Content Layer** collections — one Markdown file per app
+- `@astrojs/sitemap` for `sitemap-index.xml`
+
+## Getting started
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in dist/
+npm run validate # docker compose config on every template
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+`npm run validate` needs a Docker CLI on `PATH` (it only parses — nothing is
+pulled or started). Pass a slug to check one template: `npm run validate -- immich`.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Adding an app
 
-Any static assets, like images, can be placed in the `public/` directory.
+Create `src/content/apps/<slug>.md`. The slug becomes the URL (`/apps/<slug>/`).
+Frontmatter is validated by `src/content.config.ts`; the Markdown body is
+rendered as the notes column.
 
-## 🧞 Commands
+```yaml
+---
+title: Vaultwarden
+tagline: One-sentence pitch.
+category: 'Password managers'
+replaces: ['1Password', 'Bitwarden Premium']
+featured: true            # pinned to the top of the grid
+ram: '~50 MB'             # shown as a badge
+ramMb: 64                 # drives the "under X MB" filters
+arch: ['amd64', 'arm64']
+disk: '~200 MB'
+image: 'vaultwarden/server:latest'
+defaultPort: 8080
+website: 'https://example.com'
+github: 'https://github.com/owner/repo'
+verified: '2026-12-31'    # last date you booted it
+version: '1.34'
 
-All commands are run from the root of the project, from a terminal:
+secrets:                  # generated client-side
+  - key: ADMIN_TOKEN
+    kind: password        # hex | base64 | password
+    bytes: 32
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+compose: |                # canonical file: ${VAR} refs, relative ./data mounts
+  services:
+    vaultwarden:
+      image: vaultwarden/server:latest
+      environment:
+        ADMIN_TOKEN: "${ADMIN_TOKEN}"
+      volumes:
+        - ./data:/data
+      ports:
+        - "8080:80"
 
-## 👀 Want to learn more?
+env: |                    # optional; {{KEY}} is replaced by the generated value
+  ADMIN_TOKEN={{ADMIN_TOKEN}}
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+proxy:
+  service: vaultwarden    # service name inside the compose file
+  port: 80                # container port the proxy should hit
+  host: vault.example.com
+  websocket: false
+---
+```
+
+Rules that keep the two output modes working:
+
+1. Write the compose file **once**, in CLI form: `${VAR}` references plus
+   relative `./` bind mounts. The Portainer variant is derived from it.
+2. Never hard-code a password in `compose:` — put it in `secrets:` and reference
+   it as `${KEY}`.
+3. Every `${VAR}` used in `compose:` must have a matching line in `env:`.
+   `npm run validate` fails loudly if it does not.
+4. Run the stack once before you set `verified:` to today's date.
+
+## Deploying
+
+The site is fully static. Cloudflare Pages (or Vercel/Netlify):
+
+1. Push to GitHub.
+2. Create a Pages project from the repo.
+3. Build command `npm run build`, output directory `dist`.
+
+Set `site` in `astro.config.mjs` to the real domain first — it drives canonical
+URLs, Open Graph tags and the sitemap.
+
+## Layout
+
+```
+src/
+  content.config.ts        # schema for every app
+  content/apps/*.md        # one file per template
+  components/
+    ComposeWidget.astro    # CLI/Portainer toggle, secrets, proxy tabs, copy
+    AppGrid.astro          # search + category/RAM/arch filters
+    AppCard.astro
+  layouts/Base.astro       # head, nav, footer
+  pages/
+    index.astro            # hero + directory
+    apps/index.astro       # full directory
+    apps/[...slug].astro   # per-app page + JSON-LD
+scripts/validate-compose.mjs
+.github/workflows/validate.yml
+```
