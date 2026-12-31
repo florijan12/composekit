@@ -49,9 +49,13 @@ const searchText = [
     <span class="truncate text-[11px] text-slate-500">
       {d.replaces.length > 0 ? `Replaces ${d.replaces.join(', ')}` : d.category}
     </span>
-    <span class="flex shrink-0 items-center gap-1.5 text-[10.5px] text-emerald-400/90">
-      <span class="h-1 w-1 rounded-full bg-emerald-400"></span>
-      {d.arch.includes('arm64') ? 'arm64' : 'amd64'}
-    </span>
+    {d.arch.includes('arm64') && d.ramMb <= 1024 ? (
+      <span class="flex shrink-0 items-center gap-1.5 text-[10.5px] text-emerald-400/90">
+        <span class="h-1 w-1 rounded-full bg-emerald-400"></span>
+        Pi-ready
+      </span>
+    ) : (
+      <span class="shrink-0 font-mono text-[10.5px] text-slate-500">:{d.defaultPort}</span>
+    )}
   </div>
 </a>

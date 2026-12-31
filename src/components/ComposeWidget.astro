@@ -1,21 +1,29 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-
 interface Props {
-  app: CollectionEntry<'apps'>;
+  /** URL slug, used to build absolute bind mounts in Portainer mode. */
+  slug: string;
+  /** `docker-compose.yml` with `${VAR}` references into the `.env`. */
+  compose: string;
+  env?: string;
+  secrets?: { key: string; kind: 'hex' | 'base64' | 'password'; bytes: number }[];
+  proxy: { service: string; port: number; host: string; websocket?: boolean };
+  /** Shown in the panel header — image reference for apps, service count for stacks. */
+  caption: string;
+  /** Panel header title, e.g. "docker-compose.yml". */
+  filename?: string;
 }
 
-const { app } = Astro.props;
-const d = app.data;
+const { slug, compose, env = '', secrets = [], proxy, caption, filename = 'docker-compose.yml' } =
+  Astro.props;
 
 const config = {
-  slug: app.id,
-  compose: d.compose,
-  env: d.env ?? '',
-  secrets: d.secrets,
-  proxy: d.proxy,
-  image: d.image,
-  port: d.defaultPort,
+  slug,
+  compose,
+  env,
+  secrets,
+  proxy,
+  caption,
+  filename,
 };
 
 // Escape `<` so a stray `</script>` inside a template can never break out.
@@ -79,7 +87,7 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       </div>
     </div>
 
-    <pre class="max-h-[34rem] overflow-auto p-4 text-[12.5px] leading-[1.65]"><code data-code class="font-mono text-slate-200">{d.compose}</code></pre>
+    <pre class="max-h-[34rem] overflow-auto p-4 text-[12.5px] leading-[1.65]"><code data-code class="font-mono text-slate-200">{compose}</code></pre>
   </div>
 
   <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] leading-relaxed text-slate-500">
@@ -104,8 +112,8 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     env: string;
     secrets: Secret[];
     proxy: Proxy;
-    image: string;
-    port: number;
+    caption: string;
+    filename?: string;
   };
 
   const root = document.getElementById('deploy');
@@ -252,12 +260,9 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       const list: Tab[] = [
         {
           id: 'compose',
-          label: 'docker-compose.yml',
+          label: cfg.filename ?? 'docker-compose.yml',
           text: composeFile(),
-          meta:
-            mode === 'cli'
-              ? `image: ${cfg.image}`
-              : `image: ${cfg.image} · inline env`,
+          meta: mode === 'cli' ? cfg.caption : `${cfg.caption} · inline env`,
         },
       ];
 

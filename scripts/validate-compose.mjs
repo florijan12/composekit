@@ -12,7 +12,7 @@
  * Requires a Docker CLI on PATH (`docker compose config` never starts containers).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,23 +55,35 @@ function composeConfig(compose, cwd) {
 
 let failures = 0;
 let checked = 0;
-const files = readdirSync(appsDir)
-  .filter((name) => name.endsWith('.md'))
-  .filter((name) => !only || name === `${only}.md`)
-  .sort();
 
-if (files.length === 0) {
+/** [label, directory] — stacks get the exact same checks as single apps. */
+const sources = [
+  ['app', join(root, 'src', 'content', 'apps')],
+  ['stack', join(root, 'src', 'content', 'stacks')],
+];
+
+const entries = sources.flatMap(([label, dir]) => {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.md'))
+    .filter((name) => !only || name === `${only}.md`)
+    .sort()
+    .map((file) => ({ label, dir, file }));
+});
+
+if (entries.length === 0) {
   console.error(only ? `No template named "${only}".` : 'No templates found.');
   process.exit(1);
 }
 
-for (const file of files) {
+for (const { label, dir: sourceDir, file } of entries) {
   const slug = file.replace(/\.md$/, '');
-  const raw = readFileSync(join(appsDir, file), 'utf8');
+  const name = `${label}:${slug}`;
+  const raw = readFileSync(join(sourceDir, file), 'utf8');
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(raw);
 
   if (!match) {
-    console.error(`✗ ${slug}: no frontmatter block`);
+    console.error(`✗ ${name}: no frontmatter block`);
     failures++;
     continue;
   }
@@ -80,7 +92,7 @@ for (const file of files) {
   try {
     data = parse(match[1]);
   } catch (error) {
-    console.error(`✗ ${slug}: frontmatter is not valid YAML — ${error.message}`);
+    console.error(`✗ ${name}: frontmatter is not valid YAML — ${error.message}`);
     failures++;
     continue;
   }
@@ -95,7 +107,7 @@ for (const file of files) {
   const dir = mkdtempSync(join(tmpdir(), `ck-${slug}-`));
   try {
     if (missing.length > 0) {
-      console.error(`✗ ${slug}: \${${missing.join('}, ${')}} used in compose but missing from .env`);
+      console.error(`✗ ${name}: \${${missing.join('}, ${')}} used in compose but missing from .env`);
       failures++;
       continue;
     }
@@ -106,7 +118,7 @@ for (const file of files) {
       composeConfig(String(data.compose), dir);
     } catch (error) {
       const detail = error.stderr?.toString().trim() || error.message;
-      console.error(`✗ ${slug}: CLI compose rejected\n${detail}`);
+      console.error(`✗ ${name}: CLI compose rejected\n${detail}`);
       failures++;
       continue;
     }
@@ -115,17 +127,17 @@ for (const file of files) {
       composeConfig(portainerize(String(data.compose), envMap, slug), dir);
     } catch (error) {
       const detail = error.stderr?.toString().trim() || error.message;
-      console.error(`✗ ${slug}: Portainer variant rejected\n${detail}`);
+      console.error(`✗ ${name}: Portainer variant rejected\n${detail}`);
       failures++;
       continue;
     }
 
     checked++;
-    console.log(`✓ ${slug}`);
+    console.log(`✓ ${name}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-console.log(`\n${checked}/${files.length} templates valid.`);
+console.log(`\n${checked}/${entries.length} templates valid.`);
 process.exit(failures === 0 ? 0 : 1);

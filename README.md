@@ -7,9 +7,12 @@ Pick an app, toggle **CLI** or **Portainer**, generate your secrets in the
 browser, copy, done.
 
 ```
-https://composekit.dev              → searchable, filterable directory
-/apps/vaultwarden                   → one page per app, interactive compose card
-/apps/?max=256&arch=arm64           → filters are URL-addressable
+/                       → searchable directory + constraint chips + stacks
+/apps/vaultwarden/      → one page per app, interactive compose card
+/apps/?max=256&arch=arm64 → filters are URL-addressable
+/stacks/1gb-vps-starter/ → curated multi-container bundle, same widget
+/ram/under-256mb/       → programmatic "fits on your hardware" landing page
+/hardware/raspberry-pi/ → same, filtered by architecture + RAM
 ```
 
 ## What makes it different
@@ -19,7 +22,8 @@ https://composekit.dev              → searchable, filterable directory
 | **CLI ↔ Portainer / Dockge toggle** | Web GUIs parse compose files without a project directory, so relative `./data` mounts land in `/data`. Portainer mode inlines every `${VAR}` and rewrites mounts to `/opt/stacks/<app>/…`. |
 | **Secrets generated in the browser** | `crypto.getRandomValues()` fills `POSTGRES_PASSWORD`, `ADMIN_TOKEN`, `N8N_ENCRYPTION_KEY`… Nothing is sent to a server; the page ships no secrets and logs none. |
 | **Reverse-proxy tabs** | Traefik labels, a Caddyfile, or Nginx Proxy Manager steps — generated from each app's real service name and container port. |
-| **`docker compose config` in CI** | Every template is parsed by Docker itself on push, on PR, and weekly, so broken YAML never reaches the site. |
+| **`docker compose config` in CI** | Every template *and every stack* is parsed by Docker itself on push, on PR, and weekly, so broken YAML never reaches the site. |
+| **Programmatic hardware pages** | `/ram/under-256mb/`, `/hardware/raspberry-pi/` … generated from `ramMb` + `arch` in frontmatter, so long-tail searches land on a page instead of a query string. |
 | **Realistic RAM figures** | `docker stats` after the stack settles, not a copy-pasted marketing number. |
 
 ## Stack
@@ -39,7 +43,18 @@ npm run validate # docker compose config on every template
 ```
 
 `npm run validate` needs a Docker CLI on `PATH` (it only parses — nothing is
-pulled or started). Pass a slug to check one template: `npm run validate -- immich`.
+pulled or started). It checks apps and stacks, CLI and Portainer variants. Pass a
+slug to check one: `npm run validate -- immich`.
+
+## Adding a stack
+
+`src/content/stacks/<slug>.md` bundles several apps into one Compose file. Same
+frontmatter ideas as an app, plus `apps:` (slugs, used for the chips and
+cross-links) and `useCase:`. Referenced app slugs must exist — the stack page
+links to them, and a typo silently drops the chip.
+
+Keep `ramMb` honest for the *whole bundle*, not just the biggest service; it
+feeds the homepage sort and the `/ram/` landing pages.
 
 ## Adding an app
 
@@ -126,15 +141,23 @@ One-time repo setup (already done): Settings → Pages → Source = **GitHub Act
 src/
   content.config.ts        # schema for every app
   content/apps/*.md        # one file per template
+  content/stacks/*.md      # multi-app bundles
+  lib/
+    paths.ts               # base-aware url() helper
+    segments.ts            # /ram and /hardware landing-page definitions
   components/
     ComposeWidget.astro    # CLI/Portainer toggle, secrets, proxy tabs, copy
     AppGrid.astro          # search + category/RAM/arch filters
     AppCard.astro
+    SegmentPage.astro      # shared layout for /ram/<x> and /hardware/<x>
   layouts/Base.astro       # head, nav, footer
   pages/
     index.astro            # hero + directory
     apps/index.astro       # full directory
     apps/[...slug].astro   # per-app page + JSON-LD
+    stacks/[...slug].astro # per-stack page
+    ram/[segment].astro    # frontmatter-driven landing pages
+    hardware/[segment].astro
 scripts/validate-compose.mjs
 .github/workflows/validate.yml
 ```

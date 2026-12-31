@@ -1,0 +1,166 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ComposeWidget from '../../components/ComposeWidget.astro';
+import { url, absoluteUrl } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const stacks = await getCollection('stacks');
+  return stacks.map((stack) => ({ params: { slug: stack.id }, props: { stackId: stack.id } }));
+}
+
+const { stackId } = Astro.props;
+const [stacks, apps] = await Promise.all([getCollection('stacks'), getCollection('apps')]);
+const stack = stacks.find((entry) => entry.id === stackId)!;
+const d = stack.data;
+
+const { Content } = await render(stack);
+
+const members = d.apps
+  .map((slug) => apps.find((app) => app.id === slug))
+  .filter((entry): entry is (typeof apps)[number] => Boolean(entry));
+
+const related = stacks.filter((entry) => entry.id !== stack.id).sort((a, b) => a.data.ramMb - b.data.ramMb);
+
+const monthYear = new Date(d.verified).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+---
+
+<Base
+  title={`${d.title} — Docker Compose stack | ComposeKit`}
+  description={`${d.tagline} One docker-compose.yml bundling ${d.apps.join(', ')} — ${d.ram} of RAM, ${d.useCase}.`}
+  keywords={[...d.apps.map((app) => `${app} docker compose`), 'docker compose stack', d.useCase.toLowerCase()]}
+>
+  <div class="mx-auto max-w-4xl px-4 pb-16 pt-8">
+    <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-500">
+      <a href={url('/')} class="hover:text-slate-300">Home</a>
+      <span class="text-slate-700">/</span>
+      <a href={url('/stacks/')} class="hover:text-slate-300">Stacks</a>
+      <span class="text-slate-700">/</span>
+      <span class="text-slate-300">{d.title}</span>
+    </nav>
+
+    <header class="border-b border-white/8 pb-7">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-semibold tracking-tight text-white">{d.title}</h1>
+        <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-400"
+          >✓ Verified {monthYear}</span
+        >
+        {d.useCase !== d.title && (
+          <span class="rounded-full border border-brand-500/30 bg-brand-500/10 px-2.5 py-0.5 font-mono text-[11px] text-brand-300">
+            {d.useCase}
+          </span>
+        )}
+      </div>
+
+      <p class="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-slate-400">{d.tagline}</p>
+
+      <div class="mt-4 flex flex-wrap gap-1.5 text-[11.5px]">
+        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+          RAM <span class="font-mono text-brand-300">{d.ram}</span>
+        </span>
+        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+          Containers <span class="font-mono text-slate-100">{members.length}</span>
+        </span>
+        <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+          Arch <span class="font-mono text-slate-100">{d.arch.join(' · ')}</span>
+        </span>
+        {d.disk && (
+          <span class="rounded border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-300">
+            Disk <span class="font-mono text-slate-100">{d.disk}</span>
+          </span>
+        )}
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {
+          members.map((app) => (
+            <a
+              href={url(`/apps/${app.id}/`)}
+              class="rounded-md border border-slate-800 bg-ink-900 px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-brand-500/40 hover:text-white"
+            >
+              {app.data.title}
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    <div class="mt-7">
+      <ComposeWidget
+        slug={stack.id}
+        compose={d.compose}
+        env={d.env}
+        secrets={d.secrets}
+        proxy={d.proxy}
+        caption={`${members.length} services`}
+      />
+    </div>
+
+    <div class="mt-12 grid gap-8 lg:grid-cols-[1fr_16rem]">
+      <article class="prose-ck">
+        <Content />
+      </article>
+
+      <aside class="space-y-4">
+        <div class="rounded-xl border border-white/8 bg-ink-900/60 p-4">
+          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-slate-500">Bundle</h2>
+          <ul class="space-y-1.5 text-[12px]">
+            {
+              members.map((app) => (
+                <li class="flex items-center justify-between gap-2">
+                  <a href={url(`/apps/${app.id}/`)} class="text-slate-300 hover:text-white">
+                    {app.data.title}
+                  </a>
+                  <span class="font-mono text-[10.5px] text-slate-500">{app.data.ram}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-white/8 bg-ink-900/60 p-4">
+          <h2 class="mb-2 text-[11px] uppercase tracking-wider text-slate-500">Secrets generated</h2>
+          {d.secrets.length > 0 ? (
+            <ul class="space-y-1 font-mono text-[11px] text-slate-400">
+              {d.secrets.map((secret) => <li class="truncate">• {secret.key}</li>)}
+            </ul>
+          ) : (
+            <p class="text-[12px] text-slate-500">No secrets required for this bundle.</p>
+          )}
+        </div>
+
+        <a
+          href="https://github.com/florijan12/composekit/issues/new"
+          target="_blank"
+          rel="noopener"
+          class="block rounded-xl border border-white/8 bg-white/[0.02] p-4 text-[12px] text-slate-400 transition hover:border-brand-500/30 hover:text-slate-200"
+        >
+          Something broken in this stack?<br />
+          <span class="text-brand-300">Open an issue →</span>
+        </a>
+      </aside>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="mt-14 border-t border-white/8 pt-8">
+          <h2 class="text-sm font-semibold tracking-tight text-white">Other stacks</h2>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {related.map((entry) => (
+              <a
+                href={url(`/stacks/${entry.id}/`)}
+                class="rounded-lg border border-white/8 bg-ink-900/60 p-3.5 transition hover:border-brand-500/40"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[13px] font-medium text-slate-100">{entry.data.title}</span>
+                  <span class="font-mono text-[10px] text-brand-300">{entry.data.ram}</span>
+                </div>
+                <p class="mt-1 line-clamp-2 text-[11.5px] text-slate-500">{entry.data.tagline}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import SegmentPage from '../../components/SegmentPage.astro';
+import { hardwareSegments, appsForSegment } from '../../lib/segments';
+
+export async function getStaticPaths() {
+  return hardwareSegments.map((segment) => ({
+    params: { segment: segment.slug },
+    props: { segment },
+  }));
+}
+
+const { segment } = Astro.props;
+const apps = await getCollection('apps');
+
+const matched = appsForSegment(apps, segment);
+---
+
+<SegmentPage segment={segment} apps={matched} siblings={hardwareSegments} groupLabel="Hardware" />

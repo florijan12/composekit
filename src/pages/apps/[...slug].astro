@@ -132,7 +132,14 @@ const jsonLd = {
     </header>
 
     <div class="mt-7">
-      <ComposeWidget app={app} />
+      <ComposeWidget
+        slug={app.id}
+        compose={d.compose}
+        env={d.env}
+        secrets={d.secrets}
+        proxy={d.proxy}
+        caption={`image: ${d.image}`}
+      />
     </div>
 
     <div class="mt-12 grid gap-8 lg:grid-cols-[1fr_16rem]">

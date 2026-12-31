@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import SegmentIndex from '../../components/SegmentIndex.astro';
+
+const apps = await getCollection('apps');
+---
+
+<SegmentIndex
+  group="ram"
+  title="Low RAM"
+  heading="Self-hosted apps by RAM footprint"
+  description="Docker Compose templates grouped by how much RAM they actually need: under 256 MB, 512 MB, 1 GB and 2 GB, measured with docker stats."
+  intro="Memory is the constraint that decides whether a €4 VPS or an old mini PC can run your stack. Each bucket below lists templates whose measured footprint fits, so you can pick a host first and fill it afterwards."
+  apps={apps}
+/>

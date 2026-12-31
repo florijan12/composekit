@@ -75,14 +75,19 @@ const year = new Date().getFullYear();
             >Apps</a
           >
           <a
-            href={url('/apps/?max=256')}
+            href={url('/stacks/')}
+            class="rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100"
+            >Stacks</a
+          >
+          <a
+            href={url('/ram/')}
             class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100 sm:block"
             >Low RAM</a
           >
           <a
-            href={url('/apps/?arch=arm64')}
+            href={url('/hardware/')}
             class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100 md:block"
-            >ARM64</a
+            >Hardware</a
           >
           <a
             href="https://github.com/florijan12/composekit/issues/new"
@@ -112,6 +117,9 @@ const year = new Date().getFullYear();
         </div>
         <nav class="flex flex-wrap items-center gap-4">
           <a href={url('/apps/')} class="hover:text-slate-300">All apps</a>
+          <a href={url('/stacks/')} class="hover:text-slate-300">Stacks</a>
+          <a href={url('/ram/')} class="hover:text-slate-300">Low RAM</a>
+          <a href={url('/hardware/')} class="hover:text-slate-300">Hardware</a>
           <a href={url('/sitemap-index.xml')} class="hover:text-slate-300">Sitemap</a>
           <a
             href="https://github.com/florijan12/composekit"

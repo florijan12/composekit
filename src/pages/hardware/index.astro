@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import SegmentIndex from '../../components/SegmentIndex.astro';
+
+const apps = await getCollection('apps');
+---
+
+<SegmentIndex
+  group="hardware"
+  title="Hardware"
+  heading="Compose templates by hardware"
+  description="Docker Compose templates verified against real hardware targets: ARM64 boards like the Raspberry Pi, plus what to avoid when the image is amd64-only."
+  intro="An image that publishes no linux/arm64 build will still 'work' on a Pi through emulation — at a quarter of the speed and with triple the memory. These pages only list apps whose images ship the architecture you are running."
+  apps={apps}
+/>

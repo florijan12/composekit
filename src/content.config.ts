@@ -2,6 +2,24 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const secretSchema = z.object({
+  key: z.string(),
+  kind: z.enum(['hex', 'base64', 'password']).default('hex'),
+  bytes: z.number().default(24),
+  label: z.string().optional(),
+});
+
+const proxySchema = z.object({
+  /** Service name inside the Compose file. */
+  service: z.string(),
+  /** Container port the proxy should hit. */
+  port: z.number(),
+  /** Example public hostname shown in the snippets. */
+  host: z.string(),
+  /** Set true for apps that need WebSocket upgrades. */
+  websocket: z.boolean().default(false),
+});
+
 /**
  * One Markdown file per app in `src/content/apps/`.
  *
@@ -36,33 +54,41 @@ const apps = defineCollection({
     version: z.string().optional(),
 
     /** Secrets to generate client-side and drop into the Compose file. */
-    secrets: z
-      .array(
-        z.object({
-          key: z.string(),
-          kind: z.enum(['hex', 'base64', 'password']).default('hex'),
-          bytes: z.number().default(24),
-          label: z.string().optional(),
-        }),
-      )
-      .default([]),
+    secrets: z.array(secretSchema).default([]),
 
     /** `docker-compose.yml`, with `${VAR}` references resolved from `.env`. */
     compose: z.string(),
     /** `.env` contents. `{{KEY}}` is replaced with a generated secret. */
     env: z.string().optional(),
 
-    proxy: z.object({
-      /** Service name inside the Compose file. */
-      service: z.string(),
-      /** Container port the proxy should hit. */
-      port: z.number(),
-      /** Example public hostname shown in the snippets. */
-      host: z.string(),
-      /** Set true for apps that need WebSocket upgrades. */
-      websocket: z.boolean().default(false),
-    }),
+    proxy: proxySchema,
   }),
 });
 
-export const collections = { apps };
+/**
+ * Curated multi-app bundles in `src/content/stacks/`. Same interactive card as
+ * an app, but the Compose file wires several services together.
+ */
+const stacks = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/stacks' }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string(),
+    /** App slugs from `apps`, shown as chips and cross-linked. */
+    apps: z.array(z.string()),
+    /** What this bundle is for: "1 GB VPS", "Local AI", … */
+    useCase: z.string(),
+    ram: z.string(),
+    ramMb: z.number(),
+    arch: z.array(z.string()).default(['amd64', 'arm64']),
+    disk: z.string().optional(),
+    verified: z.string(),
+
+    secrets: z.array(secretSchema).default([]),
+    compose: z.string(),
+    env: z.string().optional(),
+    proxy: proxySchema,
+  }),
+});
+
+export const collections = { apps, stacks };
