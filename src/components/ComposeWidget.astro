@@ -374,27 +374,38 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       const block = lines.slice(start + 1, end);
       const kept: string[] = [];
       let removedPorts = false;
-      let skippingPorts = false;
+      let inPorts = false;
+      let portHeader = '';
+      let portItems: string[] = [];
+
+      // UDP mappings (VPN, mDNS, QUIC) cannot traverse an HTTP proxy, so they
+      // stay published — with the `ports:` header they belong to.
+      const flushPorts = () => {
+        if (!inPorts) return;
+        const udp = portItems.filter((item) => item.includes('/udp'));
+        if (udp.length > 0) kept.push(portHeader, ...udp);
+        inPorts = false;
+        portItems = [];
+      };
 
       for (const line of block) {
         if (/^ {4}ports:\s*$/.test(line)) {
-          skippingPorts = true;
+          flushPorts();
+          inPorts = true;
+          portHeader = line;
           removedPorts = true;
           continue;
         }
-        if (skippingPorts) {
-          // UDP mappings (VPN, mDNS, QUIC) cannot go through an HTTP proxy, so
-          // they stay published even when the service is proxied.
-          if (/^ {6}- .*\/udp/.test(line)) {
-            kept.push(line);
+        if (inPorts) {
+          if (/^ {6}- /.test(line)) {
+            portItems.push(line);
             continue;
           }
-          if (/^ {6}- /.test(line)) continue;
-          if (line.trim() === '') continue;
-          skippingPorts = false;
+          flushPorts();
         }
         kept.push(line);
       }
+      flushPorts();
 
       const net = NETWORK[proxy];
       const extra: string[] = [];

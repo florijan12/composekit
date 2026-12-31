@@ -56,7 +56,7 @@ const NETWORK = { traefik: 'proxy', caddy: 'caddy', npm: 'npm_default' };
  * primary service, attach it to the proxy network and (for Traefik) inject the
  * router labels. Any regression here produces YAML a user cannot paste.
  */
-function applyProxy(compose, kind, proxy) {
+export function applyProxy(compose, kind, proxy) {
   if (!proxy) return compose;
   const lines = compose.split('\n');
   const start = lines.indexOf(`  ${proxy.service}:`);
@@ -72,26 +72,38 @@ function applyProxy(compose, kind, proxy) {
 
   const block = lines.slice(start + 1, end);
   const kept = [];
-  let skipping = false;
   let removed = false;
+  let inPorts = false;
+  let portHeader = '';
+  let portItems = [];
+
+  // Keep UDP mappings, but re-emit the `ports:` key they belong to.
+  const flushPorts = () => {
+    if (!inPorts) return;
+    const udp = portItems.filter((item) => item.includes('/udp'));
+    if (udp.length > 0) kept.push(portHeader, ...udp);
+    inPorts = false;
+    portItems = [];
+  };
 
   for (const line of block) {
     if (/^ {4}ports:\s*$/.test(line)) {
-      skipping = true;
+      flushPorts();
+      inPorts = true;
+      portHeader = line;
       removed = true;
       continue;
     }
-    if (skipping) {
-      if (/^ {6}- .*\/udp/.test(line)) {
-        kept.push(line);
+    if (inPorts) {
+      if (/^ {6}- /.test(line)) {
+        portItems.push(line);
         continue;
       }
-      if (/^ {6}- /.test(line)) continue;
-      if (line.trim() === '') continue;
-      skipping = false;
+      flushPorts();
     }
     kept.push(line);
   }
+  flushPorts();
 
   const net = NETWORK[kind];
   const extra = [];
@@ -239,7 +251,7 @@ const combos = [
   { label: 'stack:immich+paperless-ngx', slugs: ['immich', 'paperless-ngx'], expectConflict: true },
 ];
 
-for (const combo of combos) {
+for (const combo of only ? [] : combos) {
   const picked = combo.slugs.map((slug) => catalog.find((app) => app.slug === slug)).filter(Boolean);
   if (picked.length !== combo.slugs.length) {
     console.error(`✗ ${combo.label}: missing template(s) ${combo.slugs.filter((s) => !picked.some((p) => p.slug === s)).join(', ')}`);
