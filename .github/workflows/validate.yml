@@ -1,0 +1,29 @@
+name: Validate templates
+
+on:
+  push:
+    paths:
+      - 'src/content/apps/**'
+      - 'scripts/validate-compose.mjs'
+      - '.github/workflows/validate.yml'
+  pull_request:
+  schedule:
+    # Weekly drift check: still-valid compose files against current Docker.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate every docker-compose.yml (CLI + Portainer variants)
+        run: npm run validate
