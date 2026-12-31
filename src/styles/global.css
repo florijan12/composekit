@@ -171,6 +171,21 @@
   font-style: italic;
 }
 
+/* Generated secret values — flashed briefly when regenerated. */
+.ck-secret {
+  color: #7ee787;
+  border-radius: 3px;
+  padding: 0 2px;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.ck-secret.is-flashing {
+  background-color: rgba(16, 185, 129, 0.3);
+  color: #d1fae5;
+}
+
 /* Fade-in for the client-rendered snippets. */
 @keyframes ck-fade {
   from {

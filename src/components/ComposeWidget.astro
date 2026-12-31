@@ -31,53 +31,104 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
 ---
 
 <section id="deploy" class="scroll-mt-20">
-  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-    <div
-      class="inline-flex rounded-lg border border-slate-800 bg-ink-900 p-1 text-xs"
-      role="tablist"
-      aria-label="Compose flavour"
-    >
-      <button
-        type="button"
-        data-mode="cli"
-        aria-selected="true"
-        class="rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition"
-        >CLI</button
+  <div
+    class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/8 bg-ink-900/50 px-3 py-2.5"
+  >
+    <div class="flex items-center gap-2">
+      <span
+        class="select-none font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+        >Mode</span
       >
-      <button
-        type="button"
-        data-mode="portainer"
-        aria-selected="false"
-        class="rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white"
-        >Portainer / Dockge</button
+      <div
+        class="inline-flex rounded-lg border border-slate-800 bg-ink-950 p-1 text-xs"
+        role="group"
+        aria-label="Deployment mode"
       >
+        <button
+          type="button"
+          data-mode="cli"
+          aria-pressed="true"
+          class="rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition"
+          >CLI</button
+        >
+        <button
+          type="button"
+          data-mode="portainer"
+          aria-pressed="false"
+          class="rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white"
+          >Portainer / Dockge</button
+        >
+      </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="text-[11px] uppercase tracking-wider text-slate-500">Proxy</span>
-      <div class="inline-flex rounded-lg border border-slate-800 bg-ink-900 p-1 text-xs">
-        <button type="button" data-proxy="none" aria-pressed="true" class="rounded-md bg-slate-800 px-2.5 py-1.5 font-medium text-white transition">None</button>
-        <button type="button" data-proxy="traefik" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white">Traefik</button>
-        <button type="button" data-proxy="caddy" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white">Caddy</button>
-        <button type="button" data-proxy="npm" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white">NPM</button>
-      </div>
-      <button
-        type="button"
-        data-action="secrets"
-        class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
-        title="New random values, generated in this browser with crypto.getRandomValues()"
-        >🔑 Regenerate secrets</button
+    <div class="flex items-center gap-2">
+      <span
+        class="select-none font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+        >Proxy</span
       >
+      <div
+        class="inline-flex rounded-lg border border-slate-800 bg-ink-950 p-1 text-xs"
+        role="group"
+        aria-label="Reverse proxy"
+      >
+        <button
+          type="button"
+          data-proxy="none"
+          aria-pressed="true"
+          class="rounded-md bg-slate-800 px-2.5 py-1.5 font-medium text-white transition"
+          >None</button
+        >
+        <button
+          type="button"
+          data-proxy="traefik"
+          aria-pressed="false"
+          class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white"
+          >Traefik</button
+        >
+        <button
+          type="button"
+          data-proxy="caddy"
+          aria-pressed="false"
+          class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white"
+          >Caddy</button
+        >
+        <button
+          type="button"
+          data-proxy="npm"
+          aria-pressed="false"
+          class="rounded-md px-2.5 py-1.5 text-slate-400 transition hover:text-white"
+          >NPM</button
+        >
+      </div>
     </div>
+
+    <button
+      type="button"
+      data-action="secrets"
+      class="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20 sm:ml-auto sm:w-auto"
+      title="New random values, generated in this browser with crypto.getRandomValues()"
+    >
+      <span aria-hidden="true">🔑</span>
+      <span data-regen-label>Regenerate secrets</span>
+    </button>
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-slate-800 bg-ink-900 shadow-[0_20px_60px_-30px_rgba(2,132,199,0.45)]">
+  <div
+    class="overflow-hidden rounded-xl border border-slate-800 bg-ink-900 shadow-[0_20px_60px_-30px_rgba(2,132,199,0.45)]"
+  >
     <div
-      class="flex items-center justify-between gap-3 border-b border-slate-800 bg-ink-850/70 px-3 py-2"
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-ink-850/70 px-3 py-2"
     >
-      <div class="flex min-w-0 gap-1 overflow-x-auto" data-tabs></div>
+      <div class="flex min-w-0 gap-1 overflow-x-auto" data-tabs role="tablist" aria-label="Files"></div>
       <div class="flex shrink-0 items-center gap-2">
-        <span class="hidden font-mono text-[11px] text-slate-500 sm:inline" data-meta></span>
+        <span class="hidden font-mono text-[11px] text-slate-500 md:inline" data-meta></span>
+        <button
+          type="button"
+          data-download
+          title="Download the file shown above"
+          class="rounded-md border border-slate-700 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-slate-300 transition hover:border-slate-600 hover:text-white"
+          >↓ Download</button
+        >
         <button
           type="button"
           data-copy
@@ -87,10 +138,13 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       </div>
     </div>
 
-    <pre class="max-h-[34rem] overflow-auto p-4 text-[12.5px] leading-[1.65]"><code data-code class="font-mono text-slate-200">{compose}</code></pre>
+    <pre
+      class="max-h-[34rem] overflow-auto p-4 text-[12.5px] leading-[1.65]"><code data-code class="font-mono text-slate-200">{compose}</code></pre>
   </div>
 
-  <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] leading-relaxed text-slate-500">
+  <div
+    class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] leading-relaxed text-slate-500"
+  >
     <span>
       <span class="text-slate-400">Secrets are generated in this browser</span> with
       <code class="rounded bg-white/5 px-1 py-0.5 font-mono text-[10.5px] text-slate-300"
@@ -99,6 +153,8 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       — nothing is sent to a server.
     </span>
   </div>
+
+  <p class="sr-only" role="status" aria-live="polite" data-live></p>
 </section>
 
 <script type="application/json" data-ck-config is:inline set:html={configJson}></script>
@@ -125,6 +181,10 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
     const codeEl = root.querySelector<HTMLElement>('[data-code]')!;
     const metaEl = root.querySelector<HTMLElement>('[data-meta]')!;
     const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const downloadBtn = root.querySelector<HTMLButtonElement>('[data-download]')!;
+    const regenBtn = root.querySelector<HTMLButtonElement>('[data-action="secrets"]')!;
+    const regenLabel = root.querySelector<HTMLElement>('[data-regen-label]')!;
+    const liveEl = root.querySelector<HTMLElement>('[data-live]')!;
 
     type Mode = 'cli' | 'portainer';
     type ProxyKind = 'none' | 'traefik' | 'caddy' | 'npm';
@@ -254,7 +314,18 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       ].join('\n');
     }
 
-    type Tab = { id: string; label: string; text: string; meta: string };
+    type Tab = {
+      id: string;
+      label: string;
+      text: string;
+      meta: string;
+      /** Shown as a suffix inside the tab, e.g. "(inlined)". */
+      badge?: string;
+      /** Kept visible but not selectable — the file no longer exists in this mode. */
+      disabled?: boolean;
+      /** Suggested filename for the download action. */
+      file?: string;
+    };
 
     function tabs(): Tab[] {
       const list: Tab[] = [
@@ -262,25 +333,50 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
           id: 'compose',
           label: cfg.filename ?? 'docker-compose.yml',
           text: composeFile(),
-          meta: mode === 'cli' ? cfg.caption : `${cfg.caption} · inline env`,
+          meta: mode === 'cli' ? cfg.caption : `${cfg.caption} · env inlined`,
+          file: cfg.filename ?? 'docker-compose.yml',
         },
       ];
 
-      if (mode === 'cli' && cfg.env) {
+      if (cfg.env) {
+        // In Portainer mode there is no .env file — but hiding the tab makes it
+        // look like the values vanished. Keep it, disabled, and say why.
+        const inlined = mode === 'portainer';
         list.push({
           id: 'env',
           label: '.env',
           text: envFile(),
-          meta: 'sits next to docker-compose.yml',
+          meta: inlined ? 'these values are inlined in the YAML' : 'next to docker-compose.yml',
+          badge: inlined ? '(inlined)' : undefined,
+          disabled: inlined,
+          file: '.env',
         });
       }
 
       if (proxy === 'traefik') {
-        list.push({ id: 'proxy', label: 'Traefik labels', text: traefikSnippet(), meta: 'labels block' });
+        list.push({
+          id: 'proxy',
+          label: 'Traefik labels',
+          text: traefikSnippet(),
+          meta: 'labels block',
+          file: 'traefik-labels.yml',
+        });
       } else if (proxy === 'caddy') {
-        list.push({ id: 'proxy', label: 'Caddyfile', text: caddySnippet(), meta: 'reverse proxy' });
+        list.push({
+          id: 'proxy',
+          label: 'Caddyfile',
+          text: caddySnippet(),
+          meta: 'reverse proxy',
+          file: 'Caddyfile',
+        });
       } else if (proxy === 'npm') {
-        list.push({ id: 'proxy', label: 'NPM setup', text: npmSnippet(), meta: 'GUI steps' });
+        list.push({
+          id: 'proxy',
+          label: 'NPM setup',
+          text: npmSnippet(),
+          meta: 'GUI steps',
+          file: 'nginx-proxy-manager.txt',
+        });
       }
 
       return list;
@@ -315,42 +411,96 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
         .join('\n');
     }
 
-    function renderTabs(list: Tab[]) {
-      if (!list.some((t) => t.id === activeTab)) activeTab = list[0].id;
+    /**
+     * Wrap generated secret values so they can be flashed when regenerated.
+     * The alphabet excludes HTML-special characters, so a literal replace on the
+     * already-highlighted markup is safe; longest first avoids nested matches.
+     */
+    function markSecrets(html: string): string {
+      const found = Object.values(values)
+        .filter((value) => value.length >= 8)
+        .sort((a, b) => b.length - a.length);
+      let out = html;
+      for (const value of found) {
+        out = out.split(value).join(`<span class="ck-secret">${value}</span>`);
+      }
+      return out;
+    }
 
+    function currentTab(list: Tab[]): Tab {
+      return list.find((tab) => tab.id === activeTab && !tab.disabled) ?? list[0];
+    }
+
+    function renderTabs(list: Tab[]) {
       tabsEl.innerHTML = '';
       for (const tab of list) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = tab.label;
-        button.className =
-          tab.id === activeTab
+        button.setAttribute('role', 'tab');
+        const active = tab.id === currentTab(list).id;
+        button.setAttribute('aria-selected', String(active));
+        if (tab.disabled) button.setAttribute('aria-disabled', 'true');
+
+        if (tab.badge) {
+          button.append(document.createTextNode(`${tab.label} `));
+          const badge = document.createElement('span');
+          badge.textContent = tab.badge;
+          badge.className = 'font-sans text-[10px] text-slate-600';
+          button.append(badge);
+        } else {
+          button.textContent = tab.label;
+        }
+
+        button.className = tab.disabled
+          ? 'cursor-not-allowed whitespace-nowrap rounded-md border border-slate-800 bg-white/[0.01] px-2.5 py-1.5 font-mono text-[11px] text-slate-600'
+          : active
             ? 'whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white'
             : 'whitespace-nowrap rounded-md border border-slate-800 bg-white/[0.02] px-2.5 py-1.5 font-mono text-[11px] text-slate-400 transition hover:border-slate-700 hover:text-white';
-        button.addEventListener('click', () => {
-          activeTab = tab.id;
-          render();
-        });
+
+        if (!tab.disabled) {
+          button.addEventListener('click', () => {
+            activeTab = tab.id;
+            render();
+          });
+        }
+
         tabsEl.appendChild(button);
       }
     }
 
     function render() {
       const list = tabs();
+      const current = currentTab(list);
+      if (current.id !== activeTab) activeTab = current.id;
+
       renderTabs(list);
-      const current = list.find((t) => t.id === activeTab) ?? list[0];
-      codeEl.innerHTML = highlight(current.text);
+      codeEl.innerHTML = markSecrets(highlight(current.text));
       metaEl.textContent = current.meta;
       codeEl.parentElement?.classList.remove('ck-fade');
       void codeEl.offsetWidth;
       codeEl.parentElement?.classList.add('ck-fade');
     }
 
+    function flashElement(el: HTMLElement | null, classes: string[], ms: number) {
+      if (!el) return;
+      el.classList.add(...classes);
+      setTimeout(() => el.classList.remove(...classes), ms);
+    }
+
+    function flashSecrets() {
+      codeEl.querySelectorAll<HTMLElement>('.ck-secret').forEach((el) => {
+        el.classList.remove('is-flashing');
+        void el.offsetWidth;
+        el.classList.add('is-flashing');
+        setTimeout(() => el.classList.remove('is-flashing'), 700);
+      });
+    }
+
     function setMode(next: Mode) {
       mode = next;
       root!.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
         const on = button.dataset.mode === next;
-        button.setAttribute('aria-selected', String(on));
+        button.setAttribute('aria-pressed', String(on));
         button.className = on
           ? 'rounded-md bg-slate-800 px-3 py-1.5 font-medium text-white transition'
           : 'rounded-md px-3 py-1.5 text-slate-400 transition hover:text-white';
@@ -371,9 +521,12 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       render();
     }
 
+    function announce(message: string) {
+      liveEl.textContent = message;
+    }
+
     async function copyActive() {
-      const list = tabs();
-      const current = list.find((t) => t.id === activeTab) ?? list[0];
+      const current = currentTab(tabs());
       try {
         await navigator.clipboard.writeText(current.text);
       } catch {
@@ -388,11 +541,34 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       }
       const original = copyBtn.textContent;
       copyBtn.textContent = '✓ Copied';
-      copyBtn.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
+      flashElement(
+        copyBtn,
+        ['bg-emerald-500', 'text-ink-950', 'hover:bg-emerald-400'],
+        1500,
+      );
       setTimeout(() => {
         copyBtn.textContent = original;
-        copyBtn.classList.remove('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
-      }, 1600);
+      }, 1500);
+      announce(`Copied ${current.label}`);
+    }
+
+    function downloadActive() {
+      const current = currentTab(tabs());
+      const blob = new Blob([current.text], { type: 'text/plain;charset=utf-8' });
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = current.file ?? 'docker-compose.yml';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(href);
+
+      downloadBtn.textContent = '✓ Saved';
+      setTimeout(() => {
+        downloadBtn.textContent = '↓ Download';
+      }, 1500);
+      announce(`Downloaded ${current.file ?? 'file'}`);
     }
 
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
@@ -403,12 +579,20 @@ const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
       button.addEventListener('click', () => setProxy(button.dataset.proxy as ProxyKind));
     });
 
-    root.querySelector('[data-action="secrets"]')?.addEventListener('click', () => {
+    regenBtn.addEventListener('click', () => {
       regenerate();
       render();
+      flashSecrets();
+      regenLabel.textContent = 'Regenerated';
+      flashElement(regenBtn, ['border-emerald-500/50', 'text-emerald-300'], 1400);
+      setTimeout(() => {
+        regenLabel.textContent = 'Regenerate secrets';
+      }, 1400);
+      announce('New secrets generated in this browser');
     });
 
     copyBtn.addEventListener('click', copyActive);
+    downloadBtn.addEventListener('click', downloadActive);
 
     regenerate();
     render();

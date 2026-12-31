@@ -15,5 +15,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  build: {
+    // Inline the single stylesheet instead of emitting a hashed <link>: one less
+    // request, and no unstyled render if a deploy replaces the asset hash while
+    // someone has the page open (GitHub Pages keeps only the latest artifact).
+    inlineStylesheets: 'always',
+  },
   integrations: [sitemap()],
 });
