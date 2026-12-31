@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import AppGrid from '../../components/AppGrid.astro';
+import { url } from '../../lib/paths';
 
 const apps = await getCollection('apps');
 const categories = [...new Set(apps.map((app) => app.data.category))].sort();
@@ -17,7 +18,7 @@ const sorted = [...apps].sort((a, b) => {
 >
   <section class="mx-auto max-w-6xl px-4 pb-8 pt-12">
     <nav class="mb-4 text-[11.5px] text-slate-500">
-      <a href="/" class="hover:text-slate-300">Home</a>
+      <a href={url('/')} class="hover:text-slate-300">Home</a>
       <span class="mx-1.5 text-slate-700">/</span>
       <span class="text-slate-300">Apps</span>
     </nav>

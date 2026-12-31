@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ComposeWidget from '../../components/ComposeWidget.astro';
+import { url, absoluteUrl } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const apps = await getCollection('apps');
@@ -36,7 +37,7 @@ const jsonLd = {
   applicationCategory: 'ServerApplication',
   operatingSystem: 'Linux (Docker)',
   description: d.tagline,
-  url: `${Astro.site}apps/${app.id}/`,
+  url: absoluteUrl(`/apps/${app.id}/`, Astro.site),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 ---
@@ -56,11 +57,11 @@ const jsonLd = {
 
   <div class="mx-auto max-w-4xl px-4 pb-16 pt-8">
     <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-500">
-      <a href="/" class="hover:text-slate-300">Home</a>
+      <a href={url('/')} class="hover:text-slate-300">Home</a>
       <span class="text-slate-700">/</span>
-      <a href="/apps/" class="hover:text-slate-300">Apps</a>
+      <a href={url('/apps/')} class="hover:text-slate-300">Apps</a>
       <span class="text-slate-700">/</span>
-      <a href={`/apps/?cat=${encodeURIComponent(d.category)}`} class="hover:text-slate-300"
+      <a href={url(`/apps/?cat=${encodeURIComponent(d.category)}`)} class="hover:text-slate-300"
         >{d.category}</a
       >
       <span class="text-slate-700">/</span>
@@ -201,7 +202,7 @@ const jsonLd = {
         {
           related.map((entry) => (
             <a
-              href={`/apps/${entry.id}/`}
+              href={url(`/apps/${entry.id}/`)}
               class="rounded-lg border border-white/8 bg-ink-900/60 p-3.5 transition hover:border-brand-500/40"
             >
               <div class="flex items-center justify-between gap-2">

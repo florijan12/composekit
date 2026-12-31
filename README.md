@@ -104,14 +104,21 @@ Rules that keep the two output modes working:
 
 ## Deploying
 
-The site is fully static. Cloudflare Pages (or Vercel/Netlify):
+The site is fully static and deploys to **GitHub Pages** via
+`.github/workflows/pages.yml` (build → `docker compose config` validation →
+`upload-pages-artifact` → `deploy-pages`).
 
-1. Push to GitHub.
-2. Create a Pages project from the repo.
-3. Build command `npm run build`, output directory `dist`.
+Live URL: <https://florijan12.github.io/composekit/>
 
-Set `site` in `astro.config.mjs` to the real domain first — it drives canonical
-URLs, Open Graph tags and the sitemap.
+Because it is a *project* site it is served from `/composekit/`, so `base` is set
+in `astro.config.mjs` and **every internal link goes through `url()` from
+`src/lib/paths.ts`**. Never write `href="/apps/"` directly — it will 404 on Pages.
+
+Moving to a custom domain (or a root-level host like Cloudflare Pages) is a
+two-line change: drop `base` and set `site` to the new origin.
+
+One-time repo setup (already done): Settings → Pages → Source = **GitHub Actions**.
+
 
 ## Layout
 

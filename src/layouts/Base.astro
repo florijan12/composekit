@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { url, absoluteUrl } from '../lib/paths';
 
 interface Props {
   title: string;
@@ -14,8 +15,8 @@ const {
   keywords = [],
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
-const ogImage = new URL('/og.png', Astro.site ?? Astro.url);
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const ogImage = absoluteUrl('/og.png', Astro.site);
 
 const year = new Date().getFullYear();
 ---
@@ -25,8 +26,8 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
     <link rel="canonical" href={canonical} />
     <meta name="generator" content={Astro.generator} />
 
@@ -59,7 +60,7 @@ const year = new Date().getFullYear();
 
     <header class="sticky top-0 z-40 border-b border-white/5 bg-ink-950/80 backdrop-blur-md">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <a href="/" class="flex items-center gap-2.5" aria-label="ComposeKit home">
+        <a href={url('/')} class="flex items-center gap-2.5" aria-label="ComposeKit home">
           <span
             class="grid h-7 w-7 place-items-center rounded-md border border-brand-500/30 bg-brand-500/10 font-mono text-[13px] font-bold text-brand-300"
             >CK</span
@@ -69,16 +70,17 @@ const year = new Date().getFullYear();
 
         <nav class="flex items-center gap-1 text-[13px] text-slate-400">
           <a
-            href="/apps/"
-            class="rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100">Apps</a
+            href={url('/apps/')}
+            class="rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100"
+            >Apps</a
           >
           <a
-            href="/apps/?max=256"
+            href={url('/apps/?max=256')}
             class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100 sm:block"
             >Low RAM</a
           >
           <a
-            href="/apps/?arch=arm64"
+            href={url('/apps/?arch=arm64')}
             class="hidden rounded-md px-2.5 py-1.5 transition hover:bg-white/5 hover:text-slate-100 md:block"
             >ARM64</a
           >
@@ -109,8 +111,8 @@ const year = new Date().getFullYear();
           <span>ComposeKit — Docker Compose templates that actually boot.</span>
         </div>
         <nav class="flex flex-wrap items-center gap-4">
-          <a href="/apps/" class="hover:text-slate-300">All apps</a>
-          <a href="/sitemap-index.xml" class="hover:text-slate-300">Sitemap</a>
+          <a href={url('/apps/')} class="hover:text-slate-300">All apps</a>
+          <a href={url('/sitemap-index.xml')} class="hover:text-slate-300">Sitemap</a>
           <a
             href="https://github.com/florijan12/composekit"
             target="_blank"

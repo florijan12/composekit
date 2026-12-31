@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AppGrid from '../components/AppGrid.astro';
+import { url } from '../lib/paths';
 
 const apps = await getCollection('apps');
 
@@ -87,7 +88,8 @@ const total = apps.length;
           Filter by what it replaces, how much RAM it needs, or whether it runs on a Pi.
         </p>
       </div>
-      <a href="/apps/" class="hidden shrink-0 text-[12px] text-brand-300 hover:text-brand-200 sm:block"
+      <a href={url('/apps/')}
+        class="hidden shrink-0 text-[12px] text-brand-300 hover:text-brand-200 sm:block"
         >Open full directory →</a
       >
     </div>

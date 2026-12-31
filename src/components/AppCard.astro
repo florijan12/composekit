@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/paths';
 
 interface Props {
   app: CollectionEntry<'apps'>;
@@ -22,7 +23,7 @@ const searchText = [
 ---
 
 <a
-  href={`/apps/${app.id}/`}
+  href={url(`/apps/${app.id}/`)}
   data-app-card
   data-search={searchText}
   data-category={d.category}

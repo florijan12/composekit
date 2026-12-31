@@ -6,9 +6,12 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // Change this to your production domain before deploying — it drives
-  // canonical URLs, Open Graph tags and sitemap.xml.
-  site: 'https://composekit.dev',
+  // GitHub Pages project site: https://florijan12.github.io/composekit
+  // `base` makes every link go through src/lib/paths.ts, so moving to a custom
+  // domain later is a two-line change here (site without base).
+  site: 'https://florijan12.github.io',
+  base: '/composekit',
+  trailingSlash: 'ignore',
   vite: {
     plugins: [tailwindcss()],
   },
